@@ -65,6 +65,7 @@ export default function VaultScreen({
   onClearBanner,
   onNavigateDiagnostics,
   onNavigateScan,
+  onNavigateManual,
   photoCounts = {},
   onPhotoChanged,
   onUpdateDevice,
@@ -427,7 +428,18 @@ export default function VaultScreen({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-end">
+          <div className="flex items-center justify-end gap-1.5 flex-wrap text-end">
+            {onNavigateManual && (
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={onNavigateManual}
+                data-testid="vault-add-manual-btn"
+                className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 shadow-sm shadow-emerald-500/20"
+              >
+                <Plus className="h-3 w-3 stroke-[2.5]" />
+                <span>{t.vault.addManualBtn}</span>
+              </motion.button>
+            )}
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={openClaimModal}
@@ -551,15 +563,30 @@ export default function VaultScreen({
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
             {t.vault.emptyVaultDesc}
           </p>
-          {onNavigateScan && (
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={onNavigateScan}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t.vault.emptyVaultBtn}</span>
-            </motion.button>
+          {(onNavigateScan || onNavigateManual) && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              {onNavigateScan && (
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  onClick={onNavigateScan}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{t.vault.emptyVaultBtn}</span>
+                </motion.button>
+              )}
+              {onNavigateManual && (
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
+                  onClick={onNavigateManual}
+                  data-testid="vault-empty-manual-btn"
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-extrabold text-emerald-700 dark:text-emerald-300"
+                >
+                  <Pencil className="h-4 w-4" />
+                  <span>{t.vault.addManualBtn}</span>
+                </motion.button>
+              )}
+            </div>
           )}
           <p className="text-[11px] text-slate-400 dark:text-slate-400 max-w-xs mx-auto pt-1">
             {t.vault.claimEmptyTip}

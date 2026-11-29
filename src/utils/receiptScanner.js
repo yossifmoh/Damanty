@@ -3,7 +3,7 @@ import { requestGeminiVisionOcr } from './cloudSync';
 
 const jsQR = jsQRImport?.default || jsQRImport;
 
-const BRAND_CATALOG = [
+export const BRAND_CATALOG = [
   {
     keys: ['lg', 'إل جي', 'ال جي', 'ال جى', 'lg electronics'],
     brand: 'LG',
@@ -223,6 +223,71 @@ function readFileAsDataUrl(file) {
   });
 }
 
+export function resolveBrandInfo(brandInput = '') {
+  const clean = String(brandInput || '').trim();
+  if (!clean) return null;
+  const lower = clean.toLowerCase();
+  return (
+    BRAND_CATALOG.find(
+      (b) => b.brand.toLowerCase() === lower || b.keys.some((k) => lower.includes(k))
+    ) || null
+  );
+}
+
+/**
+ * Fast 0-token client image clarity & blank-frame check.
+ * Rejects solid white/black or near-uniform images locally without calling Cloud Vision.
+ */
+export function analyzeImageQuality(dataUrl) {
+  return new Promise((resolve) => {
+    if (!dataUrl || !dataUrl.startsWith('data:image')) {
+      resolve({ usable: false, reason: 'invalid' });
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.max(16, Math.min(120, img.width || 120));
+        const h = Math.max(16, Math.min(120, img.height || 120));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let sum = 0;
+        let sumSq = 0;
+        const count = w * h;
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          sum += lum;
+          sumSq += lum * lum;
+        }
+        const mean = sum / count;
+        const variance = Math.max(0, sumSq / count - mean * mean);
+        const stdDev = Math.sqrt(variance);
+        if (stdDev < 3.5) {
+          resolve({ usable: false, reason: 'blank_or_uniform', stdDev });
+          return;
+        }
+        resolve({ usable: true, mean, stdDev });
+      } catch {
+        resolve({ usable: true });
+      }
+    };
+    img.onerror = () => resolve({ usable: false, reason: 'decode_error' });
+    img.src = dataUrl;
+  });
+}
+
+function isConfidentLocalParse(parsed) {
+  if (!parsed || parsed.unreadable) return false;
+  const hasBrand = Boolean(parsed.brand);
+  const hasCode = Boolean(parsed.serial || parsed.model);
+  const hasWarrantyTiming = Boolean(parsed.purchaseDate && parsed.warrantyYears > 0);
+  return hasBrand && hasCode && hasWarrantyTiming;
+}
+
 async function processPdfFile(file, onProgress) {
   onProgress?.(10);
   const pdfjsLib = await import('pdfjs-dist');
@@ -233,10 +298,10 @@ async function processPdfFile(file, onProgress) {
 
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-  const maxPages = Math.min(pdf.numPages, 3);
+  const maxTextPages = Math.min(pdf.numPages, 6);
   let extractedText = '';
 
-  for (let i = 1; i <= maxPages; i++) {
+  for (let i = 1; i <= maxTextPages; i++) {
     const page = await pdf.getPage(i);
     const textContent = await page.getTextContent();
     const pageText = textContent.items.map((item) => item.str).join(' ');
@@ -259,17 +324,31 @@ async function processPdfFile(file, onProgress) {
   let visionData = null;
   let ocrSource = 'local';
   let ocrModel = null;
+  let pagePreviews = [previewUrl];
 
-  if (finalText.length < 25) {
-    const imgExtract = await extractFromImageSource(previewUrl, onProgress);
+  if (finalText.length < 30) {
+    const scannedPageCount = Math.min(pdf.numPages, 3);
+    const renderedPages = [previewUrl];
+    for (let p = 2; p <= scannedPageCount; p++) {
+      const nextPage = await pdf.getPage(p);
+      const nextVp = nextPage.getViewport({ scale: 1.6 });
+      const nextCanvas = document.createElement('canvas');
+      nextCanvas.width = nextVp.width;
+      nextCanvas.height = nextVp.height;
+      const nextCtx = nextCanvas.getContext('2d', { willReadFrequently: true });
+      await nextPage.render({ canvasContext: nextCtx, viewport: nextVp }).promise;
+      renderedPages.push(nextCanvas.toDataURL('image/jpeg', 0.85));
+    }
+    const imgExtract = await extractFromImageBatch(renderedPages, onProgress);
     finalText = [finalText, imgExtract.rawText].filter(Boolean).join('\n');
     visionData = imgExtract.visionData || null;
     ocrSource = imgExtract.ocrSource || 'local';
     ocrModel = imgExtract.ocrModel || null;
+    pagePreviews = imgExtract.pagePreviews || renderedPages;
   }
 
   onProgress?.(100);
-  return { rawText: finalText, qrText, previewUrl, visionData, ocrSource, ocrModel };
+  return { rawText: finalText, qrText, previewUrl, pagePreviews, visionData, ocrSource, ocrModel };
 }
 
 async function processWordFile(file, onProgress) {
@@ -286,6 +365,7 @@ async function processWordFile(file, onProgress) {
       rawText: readable.slice(0, 2000),
       qrText: null,
       previewUrl: null,
+      pagePreviews: [],
       warningType: 'legacy_doc',
       ocrSource: 'local',
     };
@@ -336,6 +416,7 @@ async function processWordFile(file, onProgress) {
     rawText: text,
     qrText,
     previewUrl: embeddedPreview,
+    pagePreviews: embeddedPreview ? [embeddedPreview] : [],
     visionData,
     ocrSource,
     ocrModel,
@@ -343,7 +424,7 @@ async function processWordFile(file, onProgress) {
 }
 
 /**
- * Downscales and compresses receipt images to a small JPEG so Gemini Vision uses minimal tokens.
+ * Downscales and compresses receipt images to a small JPEG so Vision uses minimal tokens.
  */
 function compressImageForVision(dataUrl, maxDim = 960, quality = 0.74) {
   return new Promise((resolve) => {
@@ -371,22 +452,91 @@ function compressImageForVision(dataUrl, maxDim = 960, quality = 0.74) {
   });
 }
 
-export async function extractFromImageSource(dataUrl, onProgress) {
-  onProgress?.(12);
-  const qrText = await detectQrFromDataUrl(dataUrl);
+/**
+ * Hybrid local-first & multi-page document scanner:
+ * 1) Checks pixel variance locally to reject blank/solid images at 0 token cost.
+ * 2) Runs 0-token local QR + preprocessed Tesseract OCR across pages.
+ * 3) Escalates to Cloud Vision in ONE multi-page batch ONLY when local scan lacks complete fields.
+ */
+export async function extractFromImageBatch(dataUrls = [], onProgress) {
+  const list = (Array.isArray(dataUrls) ? dataUrls : [dataUrls]).filter(Boolean).slice(0, 4);
+  if (!list.length) {
+    onProgress?.(100);
+    return {
+      rawText: '',
+      qrText: null,
+      previewUrl: null,
+      pagePreviews: [],
+      visionData: null,
+      ocrSource: 'local',
+      ocrModel: null,
+    };
+  }
 
-  // 1. Try ultra-low-token Gemini Vision OCR first (great for Arabic & handwritten receipts)
-  onProgress?.(28);
-  const compressed = await compressImageForVision(dataUrl, 960, 0.74);
-  if (compressed?.imageBase64) {
-    onProgress?.(50);
-    const aiRes = await requestGeminiVisionOcr(compressed);
+  onProgress?.(10);
+  const qualityChecks = await Promise.all(list.map((url) => analyzeImageQuality(url)));
+  const usablePages = list.filter((_, idx) => qualityChecks[idx]?.usable);
+
+  if (!usablePages.length) {
+    onProgress?.(100);
+    return {
+      rawText: '',
+      qrText: null,
+      previewUrl: list[0] || null,
+      pagePreviews: list,
+      visionData: null,
+      ocrSource: 'local',
+      ocrModel: null,
+      blankDetected: true,
+    };
+  }
+
+  onProgress?.(20);
+  const qrList = await Promise.all(usablePages.map((url) => detectQrFromDataUrl(url)));
+  const combinedQr = qrList.filter(Boolean).join('\n') || null;
+
+  const localTexts = [];
+  for (let i = 0; i < usablePages.length; i++) {
+    const txt = await runTesseractOcr(usablePages[i], (p) =>
+      onProgress?.(Math.min(58, 20 + Math.round(((i + p / 100) / usablePages.length) * 38)))
+    );
+    localTexts.push((txt || '').trim());
+  }
+
+  const combinedLocalRaw = localTexts
+    .filter(Boolean)
+    .join('\n--- Page ---\n')
+    .trim();
+  const localParsed = parseEgyptianReceipt(combinedLocalRaw, combinedQr);
+  const everyPageHasText = localTexts.every((t) => t.length >= 18);
+
+  if (everyPageHasText && isConfidentLocalParse(localParsed)) {
+    onProgress?.(100);
+    return {
+      rawText: combinedLocalRaw,
+      qrText: combinedQr,
+      previewUrl: usablePages[0],
+      pagePreviews: usablePages,
+      visionData: null,
+      ocrSource: 'local',
+      ocrModel: null,
+    };
+  }
+
+  onProgress?.(72);
+  const compressedPages = (
+    await Promise.all(usablePages.map((url) => compressImageForVision(url, 960, 0.74)))
+  ).filter((p) => p?.imageBase64);
+
+  if (compressedPages.length) {
+    const aiRes = await requestGeminiVisionOcr({ images: compressedPages });
     if (aiRes?.ok && aiRes.extracted) {
       onProgress?.(100);
       return {
-        rawText: aiRes.extracted.rawText || '',
-        qrText,
-        previewUrl: dataUrl,
+        rawText: aiRes.extracted.rawText || combinedLocalRaw || '',
+        qrText: combinedQr,
+        previewUrl: usablePages[0],
+        pagePreviews: usablePages,
         visionData: aiRes.extracted,
         ocrSource: 'gemini',
         ocrModel: aiRes.model || 'gemini-3.1-flash-lite',
@@ -394,38 +544,51 @@ export async function extractFromImageSource(dataUrl, onProgress) {
     }
   }
 
-  // 2. Fallback to offline browser Tesseract OCR + contrast preprocessing (0 API tokens)
-  const rawText = await runTesseractOcr(dataUrl, onProgress);
   onProgress?.(100);
   return {
-    rawText,
-    qrText,
-    previewUrl: dataUrl,
+    rawText: combinedLocalRaw,
+    qrText: combinedQr,
+    previewUrl: usablePages[0],
+    pagePreviews: usablePages,
     visionData: null,
     ocrSource: 'local',
     ocrModel: null,
   };
 }
 
-export async function extractFromFile(file, onProgress) {
-  const name = (file.name || '').toLowerCase();
-  const type = (file.type || '').toLowerCase();
+export async function extractFromImageSource(dataUrl, onProgress) {
+  return extractFromImageBatch([dataUrl], onProgress);
+}
 
-  if (type === 'application/pdf' || name.endsWith('.pdf')) {
-    return processPdfFile(file, onProgress);
+export async function extractFromFiles(fileList, onProgress) {
+  const files = Array.from(fileList || []).filter(Boolean);
+  if (!files.length) return null;
+
+  const first = files[0];
+  const name = (first.name || '').toLowerCase();
+  const type = (first.type || '').toLowerCase();
+
+  if (files.length === 1 && (type === 'application/pdf' || name.endsWith('.pdf'))) {
+    return processPdfFile(first, onProgress);
   }
 
   if (
-    name.endsWith('.docx') ||
-    name.endsWith('.doc') ||
-    type.includes('wordprocessingml') ||
-    type.includes('msword')
+    files.length === 1 &&
+    (name.endsWith('.docx') ||
+      name.endsWith('.doc') ||
+      type.includes('wordprocessingml') ||
+      type.includes('msword'))
   ) {
-    return processWordFile(file, onProgress);
+    return processWordFile(first, onProgress);
   }
 
-  const dataUrl = await readFileAsDataUrl(file);
-  return extractFromImageSource(dataUrl, onProgress);
+  const imageFiles = files.filter((f) => !(f.name || '').toLowerCase().match(/\.(pdf|docx?)$/)).slice(0, 4);
+  const dataUrls = await Promise.all(imageFiles.map((f) => readFileAsDataUrl(f)));
+  return extractFromImageBatch(dataUrls, onProgress);
+}
+
+export async function extractFromFile(file, onProgress) {
+  return extractFromFiles(file ? [file] : [], onProgress);
 }
 
 function addYearsIso(dateStr, years) {

@@ -106,8 +106,19 @@ export async function callGeminiStructured({
   timeoutMs = 15000,
 }) {
   let lastFailure = null;
-
+  const attempts = [];
   for (const modelSpec of models) {
+    attempts.push(modelSpec);
+  }
+  if (models.length) {
+    attempts.push({ ...models[0], retryDelayMs: 380 });
+  }
+
+  for (const modelSpec of attempts) {
+    if (modelSpec.retryDelayMs) {
+      if (![429, 500, 502, 503, 504].includes(lastFailure?.status)) break;
+      await new Promise((r) => setTimeout(r, modelSpec.retryDelayMs));
+    }
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelSpec.name}:generateContent`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);

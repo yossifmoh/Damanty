@@ -345,17 +345,31 @@ export async function requestAiDiagnosis({ query, lang, device, devices }) {
   }
 }
 
-export async function requestGeminiVisionOcr({ imageBase64, base64, mimeType = 'image/jpeg' }) {
+export async function requestGeminiVisionOcr({ images, imageBase64, base64, mimeType = 'image/jpeg' }) {
   try {
+    const normalizedImages = Array.isArray(images) && images.length
+      ? images
+          .map((item) => ({
+            imageBase64: item?.imageBase64 || item?.base64 || '',
+            mimeType: item?.mimeType || 'image/jpeg',
+          }))
+          .filter((item) => item.imageBase64.length >= 32)
+      : [];
+
     const cleanBase64 = imageBase64 || base64 || '';
+    if (!normalizedImages.length && cleanBase64.length < 32) {
+      return { ok: false, error: 'IMAGE_REQUIRED' };
+    }
+
     const res = await fetch('/api/ocr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({
-        imageBase64: cleanBase64,
-        mimeType,
-      }),
+      body: JSON.stringify(
+        normalizedImages.length
+          ? { images: normalizedImages }
+          : { imageBase64: cleanBase64, mimeType }
+      ),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) {

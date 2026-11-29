@@ -5,17 +5,12 @@ import {
 
 const DIAGNOSE_MODELS = [
   {
-    name: 'gemini-3.8-flash',
-    thinkingConfig: { thinkingLevel: 'LOW', includeThoughts: false },
-    maxOutputTokens: 1024,
-  },
-  {
     name: 'gemini-3.1-flash-lite',
     thinkingConfig: { thinkingLevel: 'LOW', includeThoughts: false },
     maxOutputTokens: 1024,
   },
   {
-    name: 'gemini-3.0-flash',
+    name: 'gemini-3.8-flash',
     thinkingConfig: { thinkingLevel: 'LOW', includeThoughts: false },
     maxOutputTokens: 1024,
   },

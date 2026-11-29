@@ -101,6 +101,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(getInitialTabFromUrl);
   const [liveBanner, setLiveBanner] = useState(null);
   const [diagDeviceId, setDiagDeviceId] = useState(null);
+  const [scanModeRequest, setScanModeRequest] = useState({ mode: 'ocr', nonce: 0 });
   const [photoCounts, setPhotoCounts] = useState({});
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialStep, setTutorialStep] = useState(0);
@@ -354,32 +355,48 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.B2B, String(b2bMode));
   }, [b2bMode]);
 
-  const handleAddDevice = async (newDevice, previewUrl) => {
-    let savedProof = null;
-    if (previewUrl) {
-      savedProof = await savePhotoDoc({
-        deviceId: newDevice.id,
-        title: isAr ? newDevice.nameAr : newDevice.nameEn,
-        docType: 'warranty',
-        dataUrl: previewUrl,
-      }).catch(() => null);
-      refreshPhotoCounts();
-    }
+  const persistProofImages = async (deviceId, baseTitle, docType, previewOrArray) => {
+    const urls = Array.isArray(previewOrArray)
+      ? previewOrArray.filter(Boolean).slice(0, 4)
+      : previewOrArray
+      ? [previewOrArray]
+      : [];
+    if (!urls.length) return [];
 
-    const enrichedDevice = savedProof
-      ? {
-          ...newDevice,
-          cloudProofs: [
-            {
-              id: savedProof.id,
-              title: savedProof.title,
-              docType: savedProof.docType,
-              sha256: savedProof.sha256,
-              hasCloudBlob: true,
-              capturedAt: savedProof.capturedAt,
-            },
-          ],
-        }
+    const savedList = [];
+    for (let i = 0; i < urls.length; i++) {
+      const suffix = urls.length > 1 ? ` (${i + 1}/${urls.length})` : '';
+      const saved = await savePhotoDoc({
+        deviceId,
+        title: `${baseTitle}${suffix}`,
+        docType,
+        dataUrl: urls[i],
+      }).catch(() => null);
+      if (saved) savedList.push(saved);
+    }
+    if (savedList.length) refreshPhotoCounts();
+    return savedList;
+  };
+
+  const handleAddDevice = async (newDevice, previewOrArray) => {
+    const savedProofs = await persistProofImages(
+      newDevice.id,
+      isAr ? newDevice.nameAr || newDevice.nameEn : newDevice.nameEn || newDevice.nameAr,
+      'warranty',
+      previewOrArray
+    );
+
+    const cloudProofMeta = savedProofs.map((p) => ({
+      id: p.id,
+      title: p.title,
+      docType: p.docType,
+      sha256: p.sha256,
+      hasCloudBlob: true,
+      capturedAt: p.capturedAt,
+    }));
+
+    const enrichedDevice = cloudProofMeta.length
+      ? { ...newDevice, cloudProofs: cloudProofMeta }
       : newDevice;
 
     setDevices((prev) => [enrichedDevice, ...prev]);
@@ -388,27 +405,30 @@ export default function App() {
 
     await syncNewDeviceToCloud(
       newDevice,
-      savedProof
+      savedProofs[0]
         ? {
-            id: savedProof.id,
-            title: savedProof.title,
-            docType: savedProof.docType,
-            sha256: savedProof.sha256,
-            capturedAt: savedProof.capturedAt,
+            id: savedProofs[0].id,
+            title: savedProofs[0].title,
+            docType: savedProofs[0].docType,
+            sha256: savedProofs[0].sha256,
+            capturedAt: savedProofs[0].capturedAt,
           }
         : null
     );
 
-    if (savedProof?.dataUrl && user) {
-      await uploadPhotoToCloud({
-        deviceId: newDevice.id,
-        proofId: savedProof.id,
-        title: savedProof.title,
-        docType: savedProof.docType,
-        sha256: savedProof.sha256,
-        capturedAt: savedProof.capturedAt,
-        dataUrl: savedProof.dataUrl,
-      });
+    if (user) {
+      for (const savedProof of savedProofs) {
+        if (!savedProof?.dataUrl) continue;
+        await uploadPhotoToCloud({
+          deviceId: newDevice.id,
+          proofId: savedProof.id,
+          title: savedProof.title,
+          docType: savedProof.docType,
+          sha256: savedProof.sha256,
+          capturedAt: savedProof.capturedAt,
+          dataUrl: savedProof.dataUrl,
+        });
+      }
     }
   };
 
@@ -432,17 +452,22 @@ export default function App() {
     setLiveBanner(t.vault.claimSuccess);
   };
 
-  const handleAddMaintenanceRecord = async (deviceId, logEntry, previewUrl) => {
-    let savedProof = null;
-    if (previewUrl) {
-      savedProof = await savePhotoDoc({
-        deviceId,
-        title: isAr ? logEntry.titleAr : logEntry.titleEn,
-        docType: 'maintenance',
-        dataUrl: previewUrl,
-      }).catch(() => null);
-      refreshPhotoCounts();
-    }
+  const handleAddMaintenanceRecord = async (deviceId, logEntry, previewOrArray) => {
+    const savedProofs = await persistProofImages(
+      deviceId,
+      isAr ? logEntry.titleAr : logEntry.titleEn,
+      'maintenance',
+      previewOrArray
+    );
+
+    const cloudProofMeta = savedProofs.map((p) => ({
+      id: p.id,
+      title: p.title,
+      docType: p.docType,
+      sha256: p.sha256,
+      hasCloudBlob: true,
+      capturedAt: p.capturedAt,
+    }));
 
     setDevices((prev) =>
       prev.map((dev) =>
@@ -450,18 +475,8 @@ export default function App() {
           ? {
               ...dev,
               maintenanceLog: [logEntry, ...(dev.maintenanceLog || [])],
-              cloudProofs: savedProof
-                ? [
-                    {
-                      id: savedProof.id,
-                      title: savedProof.title,
-                      docType: savedProof.docType,
-                      sha256: savedProof.sha256,
-                      hasCloudBlob: true,
-                      capturedAt: savedProof.capturedAt,
-                    },
-                    ...(dev.cloudProofs || []),
-                  ]
+              cloudProofs: cloudProofMeta.length
+                ? [...cloudProofMeta, ...(dev.cloudProofs || [])]
                 : dev.cloudProofs,
             }
           : dev
@@ -473,33 +488,41 @@ export default function App() {
     await syncMaintenanceToCloud(
       deviceId,
       logEntry,
-      savedProof
+      savedProofs[0]
         ? {
-            id: savedProof.id,
-            title: savedProof.title,
-            docType: savedProof.docType,
-            sha256: savedProof.sha256,
-            capturedAt: savedProof.capturedAt,
+            id: savedProofs[0].id,
+            title: savedProofs[0].title,
+            docType: savedProofs[0].docType,
+            sha256: savedProofs[0].sha256,
+            capturedAt: savedProofs[0].capturedAt,
           }
         : null
     );
 
-    if (savedProof?.dataUrl && user) {
-      await uploadPhotoToCloud({
-        deviceId,
-        proofId: savedProof.id,
-        title: savedProof.title,
-        docType: savedProof.docType,
-        sha256: savedProof.sha256,
-        capturedAt: savedProof.capturedAt,
-        dataUrl: savedProof.dataUrl,
-      });
+    if (user) {
+      for (const savedProof of savedProofs) {
+        if (!savedProof?.dataUrl) continue;
+        await uploadPhotoToCloud({
+          deviceId,
+          proofId: savedProof.id,
+          title: savedProof.title,
+          docType: savedProof.docType,
+          sha256: savedProof.sha256,
+          capturedAt: savedProof.capturedAt,
+          dataUrl: savedProof.dataUrl,
+        });
+      }
     }
   };
 
   const handleNavigateDiagnostics = (deviceId) => {
     setDiagDeviceId(deviceId);
     navigateTab('diagnostics');
+  };
+
+  const handleNavigateScanMode = (requestedMode = 'ocr') => {
+    setScanModeRequest({ mode: requestedMode, nonce: Date.now() });
+    navigateTab('scan');
   };
 
   return (
@@ -729,7 +752,8 @@ export default function App() {
                       liveBanner={liveBanner}
                       onClearBanner={() => setLiveBanner(null)}
                       onNavigateDiagnostics={handleNavigateDiagnostics}
-                      onNavigateScan={() => navigateTab('scan')}
+                      onNavigateScan={() => handleNavigateScanMode('ocr')}
+                      onNavigateManual={() => handleNavigateScanMode('manual')}
                       photoCounts={devices.reduce((acc, d) => {
                         const cloudCount = (d.cloudProofs || []).filter((p) => p.hasCloudBlob).length;
                         acc[d.id] = Math.max(photoCounts[d.id] || 0, cloudCount);
@@ -748,7 +772,7 @@ export default function App() {
                       lang={lang}
                       t={t}
                       preselectedDeviceId={diagDeviceId}
-                      onNavigateScan={() => navigateTab('scan')}
+                      onNavigateScan={() => handleNavigateScanMode('ocr')}
                       tourStepId={tourStepId}
                     />
                   )}
@@ -757,6 +781,8 @@ export default function App() {
                       devices={devices}
                       lang={lang}
                       t={t}
+                      initialMode={scanModeRequest.mode}
+                      initialModeNonce={scanModeRequest.nonce}
                       onAddDevice={handleAddDevice}
                       onAddMaintenanceRecord={handleAddMaintenanceRecord}
                       tourStepId={tourStepId}
