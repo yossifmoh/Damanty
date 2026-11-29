@@ -104,17 +104,19 @@ export default function OnboardingTutorialModal({
           transition={{ duration: 0.22 }}
           className="pointer-events-auto w-full max-w-md md:max-w-[390px] overflow-hidden rounded-3xl border border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#19191C]/95 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
         >
-          {/* Animated Live Step Progress Bar */}
-          <div className="h-1 w-full bg-slate-200 dark:bg-[#26262A]">
-            <motion.div
-              className="h-full bg-[#22C55E]"
-              initial={false}
-              animate={{ width: `${progressPct}%` }}
-              transition={{ duration: 0.25 }}
-            />
+          {/* Inset Packsy Step Progress Track */}
+          <div className="px-4 pt-3">
+            <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#26262A] overflow-hidden">
+              <motion.div
+                className="h-full rounded-full bg-[#22C55E]"
+                initial={false}
+                animate={{ width: `${progressPct}%` }}
+                transition={{ duration: 0.25 }}
+              />
+            </div>
           </div>
 
-          <div className="p-4 space-y-2.5">
+          <div className="px-4 pb-4 pt-2.5 space-y-2.5">
             {/* Compact Top Meta Row */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">

@@ -731,14 +731,12 @@ export default function App() {
             className="flex-1 md:overflow-y-auto no-scrollbar px-4 md:px-8 pt-4 md:pt-7"
           >
             <div className="mx-auto w-full max-w-5xl">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                >
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0.94, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.12 }}
+              >
                   {activeTab === 'vault' && (
                     <VaultScreen
                       devices={devices}
@@ -804,7 +802,6 @@ export default function App() {
                     />
                   )}
                 </motion.div>
-              </AnimatePresence>
             </div>
           </main>
 
@@ -916,11 +913,10 @@ function NavTab({
 }) {
   return (
     <motion.button
-      layout
-      whileTap={{ scale: 0.92 }}
+      whileTap={{ scale: 0.94 }}
       onClick={onClick}
       aria-label={label}
-      className={`relative flex items-center justify-center rounded-full transition-all ${
+      className={`relative flex items-center justify-center rounded-full ${
         tourHighlight
           ? 'ring-2 ring-[#22C55E] shadow-[0_0_16px_rgba(34,197,94,0.5)] '
           : tourDimmed

@@ -1008,10 +1008,10 @@ export default function VaultScreen({
           >
             <motion.div
               ref={certModalScrollRef}
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              initial={{ y: 28, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 20, opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-[430px] md:max-w-xl max-h-[90dvh] overflow-y-auto no-scrollbar rounded-t-3xl md:rounded-3xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F3F4F6] dark:bg-[#141416] p-5 pb-safe shadow-2xl"
             >
@@ -1166,6 +1166,7 @@ export default function VaultScreen({
 
               {/* 3D Flippable Card */}
               <div
+                style={{ perspective: '1200px' }}
                 className={`perspective-1200 cursor-pointer select-none ${getTourBlockClass(
                   true,
                   isCertModalTour,
@@ -1175,11 +1176,23 @@ export default function VaultScreen({
               >
                 <motion.div
                   animate={{ rotateY: isFlipped ? 180 : 0 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformStyle: 'preserve-3d' }}
                   className="preserve-3d relative h-56 w-full"
                 >
                   {/* Front Side: Packsy High-Contrast Matte + Emerald Certificate */}
-                  <div className="backface-hidden absolute inset-0 rounded-3xl p-5 text-white shadow-xl overflow-hidden border border-white/15 holo-foil bg-gradient-to-br from-[#1C1C22] via-[#122620] to-[#0E0E10]">
+                  <div
+                    style={{
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                      transform: 'rotateY(0deg)',
+                      opacity: isFlipped ? 0 : 1,
+                      zIndex: isFlipped ? 1 : 2,
+                      pointerEvents: isFlipped ? 'none' : 'auto',
+                      transition: 'opacity 0.18s ease',
+                    }}
+                    className="backface-hidden absolute inset-0 rounded-3xl p-5 text-white shadow-xl overflow-hidden border border-white/15 holo-foil bg-gradient-to-br from-[#1C1C22] via-[#122620] to-[#0E0E10]"
+                  >
                     <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#22C55E]/20 blur-2xl" />
                     <div className="absolute -left-10 -bottom-10 h-36 w-36 rounded-full bg-[#F5C84C]/15 blur-2xl" />
 
@@ -1226,7 +1239,18 @@ export default function VaultScreen({
                   </div>
 
                   {/* Back Side: Verified Digital QR */}
-                  <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-4 bg-[#19191C] text-white border border-[#22C55E]/40 shadow-xl flex items-center justify-between gap-4">
+                  <div
+                    style={{
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)',
+                      opacity: isFlipped ? 1 : 0,
+                      zIndex: isFlipped ? 2 : 1,
+                      pointerEvents: isFlipped ? 'auto' : 'none',
+                      transition: 'opacity 0.18s ease',
+                    }}
+                    className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-4 bg-[#19191C] text-white border border-[#22C55E]/40 shadow-xl flex items-center justify-between gap-4"
+                  >
                     <div className="shrink-0">
                       <QrCodeSvg value={`DAMANTY:${selectedDevice.serial}`} size={132} />
                     </div>
