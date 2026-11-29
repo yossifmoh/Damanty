@@ -1278,12 +1278,11 @@ export default function VaultScreen({
                 <motion.a
                   whileTap={{ scale: 0.96 }}
                   href={`tel:${selectedDevice.hotline}`}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3 py-2.5 text-[11px] sm:text-xs font-extrabold shadow-md text-center leading-tight"
+                  className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3 py-2 text-[11px] sm:text-xs font-extrabold shadow-md text-center leading-tight"
                 >
                   <PhoneCall className="h-4 w-4 shrink-0 text-[#22C55E]" />
-                  <span className="truncate">
-                    {t.vault.callHotline} ({selectedDevice.hotline})
-                  </span>
+                  <span>{t.vault.callHotline}</span>
+                  <span className="font-mono font-black">({selectedDevice.hotline})</span>
                 </motion.a>
                 <motion.button
                   whileTap={{ scale: 0.96 }}
@@ -1292,10 +1291,10 @@ export default function VaultScreen({
                     setSelectedDevice(null);
                     onNavigateDiagnostics(id);
                   }}
-                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#19191C] px-3 py-2.5 text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-white leading-tight"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#19191C] px-3 py-2 text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-white leading-tight"
                 >
                   <Wrench className="h-4 w-4 shrink-0 text-[#22C55E]" />
-                  <span className="truncate">{t.tabs.diagnostics}</span>
+                  <span>{t.tabs.diagnostics}</span>
                 </motion.button>
               </div>
 

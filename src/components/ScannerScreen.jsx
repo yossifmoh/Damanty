@@ -993,8 +993,8 @@ export default function ScannerScreen({
                 </div>
               </div>
 
-              {/* Horizontal Scrollable Packsy Category Pill Chips */}
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              {/* Wrapped Packsy Category Pill Chips */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 {CATEGORY_OPTIONS.map((opt) => {
                   const isActiveCat = manualForm.category === opt.value;
                   return (
@@ -1002,7 +1002,7 @@ export default function ScannerScreen({
                       key={opt.value}
                       type="button"
                       onClick={() => handleManualFieldChange('category', opt.value)}
-                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all border ${
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold transition-colors border ${
                         isActiveCat
                           ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] border-transparent shadow-sm'
                           : 'bg-[#F7F7F9] dark:bg-[#111113] text-slate-600 dark:text-slate-300 border-black/[0.06] dark:border-white/[0.08] hover:border-[#22C55E]/50'

@@ -159,7 +159,11 @@ export default function AccountB2BScreen({
                   {user.name}
                 </p>
               )}
-              <p className="text-xs text-slate-500 dark:text-[#8E8E95] font-mono truncate mt-0.5">
+              <p
+                className={`text-xs text-slate-500 dark:text-[#8E8E95] mt-0.5 ${
+                  user ? 'font-mono truncate' : 'leading-relaxed'
+                }`}
+              >
                 {user ? user.email : t.account.userPhone}
               </p>
               {user?.phone && (
