@@ -27,10 +27,12 @@ const OCR_MODELS = [
 const OCR_SCHEMA = {
   type: 'object',
   properties: {
+    unreadable: { type: 'boolean' },
     brand: { type: 'string' },
     category: {
       type: 'string',
       enum: [
+        '',
         'ac',
         'washer',
         'fridge',
@@ -50,13 +52,13 @@ const OCR_SCHEMA = {
     purchaseDate: { type: 'string' },
     warrantyYears: { type: 'integer' },
     retailer: { type: 'string' },
-    docKind: { type: 'string', enum: ['warranty', 'maintenance'] },
+    docKind: { type: 'string', enum: ['', 'warranty', 'maintenance'] },
     repairTitleAr: { type: 'string' },
     partAr: { type: 'string' },
     costEgp: { type: 'integer' },
     rawText: { type: 'string' },
   },
-  required: ['brand', 'category', 'nameAr', 'nameEn', 'model', 'serial', 'purchaseDate', 'warrantyYears', 'docKind'],
+  required: ['unreadable', 'rawText'],
 };
 
 const MAX_BASE64_LENGTH = 850_000; // ~600 KB binary image after client downscale
@@ -113,10 +115,12 @@ export default async function handler(req, res) {
   }
 
   const systemText =
-    `Extract Egyptian electrical appliance receipt/warranty data (handwritten or printed Arabic/English). ` +
-    `Return concise JSON only. Dates must be YYYY-MM-DD (if unseen, today or empty string). ` +
-    `Set warrantyYears to integer (default 3). Set docKind='maintenance' only if this is clearly a repair/service bill with parts/labor cost, else 'warranty'. ` +
-    `Put short transcribed key text in rawText (<=140 chars).`;
+    `Extract ONLY text and fields literally visible in this image (printed or handwritten Arabic/English). ` +
+    `NEVER guess, invent, or fill in default brands, models, serials, dates, or warranty years. ` +
+    `If a field is NOT visibly present in the image, return "" for strings, "" for category/docKind, and 0 for integers. ` +
+    `Transcribe all legible Arabic/English text visible in the image into rawText (up to 500 chars). ` +
+    `Set unreadable=true when the image is blank, too blurry, or has no readable receipt, warranty, document, or appliance info; otherwise set unreadable=false. ` +
+    `Dates must be YYYY-MM-DD when visible, else "". Set docKind='maintenance' only if clearly a repair/service bill with parts/labor cost, 'warranty' if clearly a purchase/warranty document, else ''.`;
 
   const result = await callGeminiStructured({
     models: OCR_MODELS,
@@ -130,11 +134,12 @@ export default async function handler(req, res) {
         },
       },
       {
-        text: 'Read this invoice/warranty card accurately (including Arabic handwriting) into compact JSON.',
+        text: 'Read ONLY visible text and fields from this image into JSON. Leave unseen fields empty and set unreadable=true if nothing legible is present.',
       },
     ],
     responseSchema: OCR_SCHEMA,
     mediaResolution: 'MEDIA_RESOLUTION_LOW',
+    maxOutputTokens: 700,
     temperature: 0.1,
     timeoutMs: 16000,
   });
@@ -149,12 +154,29 @@ export default async function handler(req, res) {
     });
   }
 
+  const rawExtracted = result.data && typeof result.data === 'object' ? result.data : {};
+  const rawText = typeof rawExtracted.rawText === 'string' ? rawExtracted.rawText.trim() : '';
+  const hasAnyStructuredField = Boolean(
+    rawExtracted.brand?.trim() ||
+    rawExtracted.nameAr?.trim() ||
+    rawExtracted.nameEn?.trim() ||
+    rawExtracted.model?.trim() ||
+    rawExtracted.serial?.trim() ||
+    rawExtracted.retailer?.trim()
+  );
+  const unreadable = Boolean(rawExtracted.unreadable) || (!hasAnyStructuredField && rawText.length < 6);
+  const extracted = {
+    ...rawExtracted,
+    unreadable,
+    rawText,
+  };
+
   return res.status(200).json({
     ok: true,
     configured: true,
     source: 'gemini',
     model: result.model,
-    extracted: result.data,
+    extracted,
     remainingQuota: quota.remaining,
   });
 }

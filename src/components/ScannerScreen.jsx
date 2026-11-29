@@ -30,10 +30,16 @@ import { reportFraudOnCloud } from '../utils/cloudSync';
 import { getTourBlockClass } from '../utils/tourFocus';
 
 function computeExpiryAndDays(purchaseDate, years) {
+  const numYears = Number(years || 0);
+  if (!purchaseDate || !numYears || numYears <= 0) {
+    return { expiryDate: '', daysLeft: 0 };
+  }
   const base = new Date(`${purchaseDate}T00:00:00`);
-  const safeBase = Number.isNaN(base.getTime()) ? new Date() : base;
-  const exp = new Date(safeBase);
-  exp.setFullYear(exp.getFullYear() + Number(years || 3));
+  if (Number.isNaN(base.getTime())) {
+    return { expiryDate: '', daysLeft: 0 };
+  }
+  const exp = new Date(base);
+  exp.setFullYear(exp.getFullYear() + numYears);
   const diffDays = Math.max(
     1,
     Math.round((exp.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -84,6 +90,7 @@ export default function ScannerScreen({
   const [showRawText, setShowRawText] = useState(false);
   const [ocrResult, setOcrResult] = useState(null);
   const [ocrSource, setOcrSource] = useState(null); // 'gemini' | 'local' | null
+  const [ocrError, setOcrError] = useState('');
 
   // Anti-fake QR state
   const [antiFakeResult, setAntiFakeResult] = useState(null); // { status: 'genuine' | 'counterfeit' | 'not_found', payload?: string }
@@ -123,6 +130,7 @@ export default function ScannerScreen({
     if (tourStepId === 'scan-overview') {
       stopCamera();
       setCameraPromptOpen(false);
+      setOcrError('');
       setMode('ocr');
       if (demoInjectedRef.current) {
         demoInjectedRef.current = false;
@@ -131,6 +139,7 @@ export default function ScannerScreen({
     } else if (tourStepId === 'scan-demo-preview') {
       stopCamera();
       setCameraPromptOpen(false);
+      setOcrError('');
       setMode('ocr');
       setSelectedPresetId(OCR_SAMPLE_PRESETS[0].id);
       demoInjectedRef.current = true;
@@ -315,18 +324,30 @@ export default function ScannerScreen({
   const applyExtractedReceipt = useCallback(
     (extracted, fileName) => {
       if (extracted?.previewUrl) setPreviewUrl(extracted.previewUrl);
-      setRawText(extracted?.rawText || '');
-      setOcrSource(extracted?.ocrSource || 'local');
+      const cleanRaw = String(extracted?.rawText || '').trim();
+      setRawText(cleanRaw);
       const parsed = extracted?.visionData
         ? mergeVisionWithReceiptParser(extracted.visionData, extracted.qrText, fileName)
-        : parseEgyptianReceipt(extracted?.rawText || '', extracted?.qrText, fileName);
+        : parseEgyptianReceipt(cleanRaw, extracted?.qrText, fileName);
+
+      if (parsed.unreadable) {
+        setOcrSource(null);
+        setOcrResult(null);
+        setShowRawText(Boolean(cleanRaw));
+        setOcrError(t.scanner.unreadableTitle);
+        return;
+      }
+
+      setOcrError('');
+      setOcrSource(extracted?.ocrSource || 'local');
+      setShowRawText(Boolean(cleanRaw));
       setOcrResult(parsed);
       setSaveTarget(
         parsed.suggestedDocKind === 'maintenance' && devices.length ? 'maintenance' : 'new'
       );
       setMaintCovered(parsed.detectedCostEgp === 0);
     },
-    [devices.length]
+    [devices.length, t.scanner.unreadableTitle]
   );
 
   const captureFromCamera = async () => {
@@ -349,16 +370,18 @@ export default function ScannerScreen({
 
     setOcrResult(null);
     setOcrSource(null);
+    setOcrError('');
     setRawText('');
+    setShowRawText(false);
     setScanning(true);
     setProgress(10);
     try {
       const extracted = await extractFromImageSource(dataUrl, setProgress);
       applyExtractedReceipt(extracted, 'camera-capture.jpg');
     } catch {
-      setOcrSource('local');
-      setOcrResult(parseEgyptianReceipt('', '', 'camera-capture.jpg'));
-      setSaveTarget('new');
+      setOcrSource(null);
+      setOcrResult(null);
+      setOcrError(t.scanner.unreadableTitle);
     } finally {
       setScanning(false);
     }
@@ -388,7 +411,9 @@ export default function ScannerScreen({
 
     setOcrResult(null);
     setOcrSource(null);
+    setOcrError('');
     setRawText('');
+    setShowRawText(false);
     setPreviewUrl(null);
     setScanning(true);
     setProgress(5);
@@ -397,9 +422,9 @@ export default function ScannerScreen({
       const extracted = await extractFromFile(file, setProgress);
       applyExtractedReceipt(extracted, file.name);
     } catch {
-      setOcrSource('local');
-      setOcrResult(parseEgyptianReceipt('', '', file.name));
-      setSaveTarget('new');
+      setOcrSource(null);
+      setOcrResult(null);
+      setOcrError(t.scanner.unreadableTitle);
     } finally {
       setScanning(false);
     }
@@ -409,6 +434,8 @@ export default function ScannerScreen({
     stopCamera();
     setPreviewUrl(null);
     setRawText('');
+    setShowRawText(false);
+    setOcrError('');
     setOcrResult(null);
     setOcrSource(null);
     setScanning(true);
@@ -424,6 +451,7 @@ export default function ScannerScreen({
   };
 
   const handleFieldChange = (field, value) => {
+    if (ocrError) setOcrError('');
     setOcrResult((prev) => {
       if (!prev) return prev;
       const updated = { ...prev, [field]: value };
@@ -460,11 +488,27 @@ export default function ScannerScreen({
       };
       onAddMaintenanceRecord(targetDeviceId, logEntry, previewUrl);
     } else {
-      onAddDevice(ocrResult, previewUrl);
+      const cleanNameAr = String(ocrResult.nameAr || '').trim();
+      const cleanNameEn = String(ocrResult.nameEn || '').trim();
+      const cleanBrand = String(ocrResult.brand || '').trim();
+      if (!cleanNameAr && !cleanNameEn && !cleanBrand) {
+        setOcrError(t.scanner.saveNeedsName);
+        return;
+      }
+      const normalizedDevice = {
+        ...ocrResult,
+        nameAr: cleanNameAr || cleanNameEn || cleanBrand,
+        nameEn: cleanNameEn || cleanNameAr || cleanBrand,
+        brand: cleanBrand || ocrResult.brandAr || 'Generic',
+        brandAr: String(ocrResult.brandAr || '').trim() || cleanBrand || 'غير محدد',
+      };
+      onAddDevice(normalizedDevice, previewUrl);
     }
+    setOcrError('');
     setOcrResult(null);
     setPreviewUrl(null);
     setRawText('');
+    setShowRawText(false);
   };
 
   const isScanTour =
@@ -731,6 +775,43 @@ export default function ScannerScreen({
         <div className="space-y-3">
           {mode === 'ocr' && (
             <>
+              {ocrError && (
+                <div
+                  data-testid="ocr-error-banner"
+                  className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 space-y-2 text-rose-700 dark:text-rose-300"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-rose-500" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-extrabold">{ocrError}</p>
+                        {!ocrResult && (
+                          <p className="text-[11px] leading-relaxed text-rose-600/90 dark:text-rose-200/90">
+                            {t.scanner.unreadableDesc}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOcrError('');
+                        setRawText('');
+                        setShowRawText(false);
+                      }}
+                      className="text-[11px] font-bold underline shrink-0"
+                    >
+                      {t.scanner.scanAgain}
+                    </button>
+                  </div>
+                  {!ocrResult && rawText && (
+                    <pre className="mt-2 max-h-28 overflow-y-auto rounded-xl bg-slate-950 p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap font-mono">
+                      {rawText}
+                    </pre>
+                  )}
+                </div>
+              )}
+
               {!ocrResult ? (
                 <div
                   className={`rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/70 p-4 space-y-3 ${getTourBlockClass(
@@ -793,7 +874,7 @@ export default function ScannerScreen({
                         >
                           <Sparkles className="h-3 w-3 shrink-0" />
                           {ocrSource === 'gemini'
-                            ? t.scanner.ocrBadgeGemini
+                            ? t.scanner.ocrBadgeSmart
                             : t.scanner.ocrBadgeLocal}
                         </span>
                       )}
@@ -906,6 +987,7 @@ export default function ScannerScreen({
                             }
                             className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
                           >
+                            <option value={0}>—</option>
                             <option value={1}>1</option>
                             <option value={2}>2</option>
                             <option value={3}>3</option>
@@ -917,7 +999,7 @@ export default function ScannerScreen({
                       <div className="flex justify-between pt-1 text-[11px] border-t border-slate-200/70 dark:border-white/10">
                         <span className="text-slate-400">{t.vault.expires}</span>
                         <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          {ocrResult.expiryDate}
+                          {ocrResult.expiryDate || '—'}
                         </span>
                       </div>
                     </div>
@@ -1040,8 +1122,11 @@ export default function ScannerScreen({
                         whileTap={{ scale: 0.96 }}
                         onClick={() => {
                           setOcrResult(null);
+                          setOcrSource(null);
+                          setOcrError('');
                           setPreviewUrl(null);
                           setRawText('');
+                          setShowRawText(false);
                         }}
                         className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 py-3 text-xs font-bold text-slate-700 dark:text-slate-200"
                       >

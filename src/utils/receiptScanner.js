@@ -429,32 +429,38 @@ export async function extractFromFile(file, onProgress) {
 }
 
 function addYearsIso(dateStr, years) {
+  const numYears = Number(years || 0);
+  if (!dateStr || !numYears || numYears <= 0) return '';
   const base = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(base.getTime())) {
-    const now = new Date();
-    now.setFullYear(now.getFullYear() + years);
-    return now.toISOString().slice(0, 10);
-  }
-  base.setFullYear(base.getFullYear() + years);
+  if (Number.isNaN(base.getTime())) return '';
+  base.setFullYear(base.getFullYear() + numYears);
   return base.toISOString().slice(0, 10);
 }
 
 function parseDateFromText(text) {
-  const isoMatch = text.match(/\b(202[0-9])[-/](\d{1,2})[-/](\d{1,2})\b/);
+  const isoMatch = text.match(/\b(20[1-3][0-9])[-/](\d{1,2})[-/](\d{1,2})\b/);
   if (isoMatch) {
     const [, y, m, d] = isoMatch;
     return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
   }
-  const dmyMatch = text.match(/\b(\d{1,2})[-/](\d{1,2})[-/](202[0-9])\b/);
+  const dmyMatch = text.match(/\b(\d{1,2})[-/](\d{1,2})[-/](20[1-3][0-9])\b/);
   if (dmyMatch) {
     const [, d, m, y] = dmyMatch;
     return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
   }
-  return new Date().toISOString().slice(0, 10);
+  return '';
 }
 
-export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
-  const combined = `${rawText}\n${qrText || ''}\n${fileName}`;
+function computeDaysRemaining(expiryDate) {
+  if (!expiryDate) return 0;
+  const ms = new Date(`${expiryDate}T00:00:00`).getTime();
+  if (Number.isNaN(ms)) return 0;
+  return Math.max(1, Math.round((ms - Date.now()) / (1000 * 60 * 60 * 24)));
+}
+
+export function parseEgyptianReceipt(rawText = '', qrText = '', _fileName = '') {
+  const cleanRaw = String(rawText || '').trim();
+  const combined = `${cleanRaw}\n${qrText || ''}`.trim();
   const lower = combined.toLowerCase();
 
   const serialMatch =
@@ -471,60 +477,58 @@ export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
 
   const matchedBrand =
     (modelLookup && BRAND_CATALOG.find((b) => b.brand === modelLookup.brand)) ||
-    BRAND_CATALOG.find((b) => b.keys.some((k) => lower.includes(k))) || {
-      brand: 'LG',
-      brandAr: 'إل جي',
-      hotline: '19960',
-      groupEn: 'Authorized Service Egypt',
-      groupAr: 'التوكيل المعتمد مصر',
-    };
+    BRAND_CATALOG.find((b) => b.keys.some((k) => lower.includes(k))) ||
+    null;
 
   const matchedRetailer =
-    RETAILER_CATALOG.find((r) => r.keys.some((k) => lower.includes(k))) || {
-      en: 'Authorized Egyptian Retailer',
-      ar: 'موزع معتمد - مصر',
-    };
+    RETAILER_CATALOG.find((r) => r.keys.some((k) => lower.includes(k))) || null;
 
-  let category = modelLookup?.category || 'washer';
-  let nameEn = modelLookup?.labelEn || `${matchedBrand.brand} Smart Home Appliance`;
-  let nameAr = modelLookup?.labelAr || `جهاز ${matchedBrand.brandAr} منزلي ذكي`;
+  let category = modelLookup?.category || '';
+  let nameEn = modelLookup?.labelEn || '';
+  let nameAr = modelLookup?.labelAr || '';
+  const brandPrefixEn = matchedBrand ? `${matchedBrand.brand} ` : '';
+  const brandSuffixAr = matchedBrand ? ` ${matchedBrand.brandAr}` : '';
 
-  if (!modelLookup) {
+  if (!modelLookup && combined) {
     if (/(ac|split|air\s?condition|inverter\s?1\.5|2\.25|تكييف|سبليت)/i.test(combined)) {
       category = 'ac';
-      nameEn = `${matchedBrand.brand} Inverter Split AC`;
-      nameAr = `تكييف ${matchedBrand.brandAr} إنفرتر سبليت`;
+      nameEn = `${brandPrefixEn}Inverter Split AC`.trim();
+      nameAr = `تكييف${brandSuffixAr} إنفرتر سبليت`;
     } else if (/(fridge|refrigerator|freezer|ثلاجة|تلاجة|ديب\s?فريزر)/i.test(combined)) {
       category = 'fridge';
-      nameEn = `${matchedBrand.brand} Digital Inverter Refrigerator`;
-      nameAr = `ثلاجة ${matchedBrand.brandAr} ديجيتال إنفرتر`;
+      nameEn = `${brandPrefixEn}Refrigerator`.trim();
+      nameAr = `ثلاجة${brandSuffixAr}`;
     } else if (/(tv|oled|qled|uhd|4k|شاشة|تلفزيون)/i.test(combined)) {
       category = 'tv';
-      nameEn = `${matchedBrand.brand} 4K Smart TV`;
-      nameAr = `شاشة ${matchedBrand.brandAr} 4K سمارت`;
-    } else if (/(microwave|oven|cooker|ميكروويف|بوتاجاز|فرن)/i.test(combined)) {
-      category = 'kitchen';
-      nameEn = `${matchedBrand.brand} Kitchen Appliance`;
-      nameAr = `جهاز مطبخ ${matchedBrand.brandAr}`;
+      nameEn = `${brandPrefixEn}Smart TV`.trim();
+      nameAr = `شاشة${brandSuffixAr}`;
+    } else if (/(microwave|ميكروويف)/i.test(combined)) {
+      category = 'microwave';
+      nameEn = `${brandPrefixEn}Microwave`.trim();
+      nameAr = `ميكروويف${brandSuffixAr}`;
+    } else if (/(oven|cooker|بوتاجاز|فرن)/i.test(combined)) {
+      category = 'stove';
+      nameEn = `${brandPrefixEn}Kitchen Cooker`.trim();
+      nameAr = `بوتاجاز${brandSuffixAr}`;
     } else if (/(wash|dryer|غسالة|مجفف)/i.test(combined)) {
       category = 'washer';
-      nameEn = `${matchedBrand.brand} Automatic Washer`;
-      nameAr = `غسالة ${matchedBrand.brandAr} أوتوماتيك`;
+      nameEn = `${brandPrefixEn}Automatic Washer`.trim();
+      nameAr = `غسالة${brandSuffixAr}`;
     }
   }
 
-  const serial =
-    serialMatch?.[1]?.toUpperCase() ||
-    `${matchedBrand.brand.slice(0, 3).toUpperCase()}-EG-${Date.now().toString().slice(-6)}`;
-  const model = detectedModel || `${matchedBrand.brand.slice(0, 2).toUpperCase()}-2026X`;
+  const serial = serialMatch?.[1]?.toUpperCase() || '';
+  const model = detectedModel || '';
 
   const purchaseDate = parseDateFromText(combined);
-  let warrantyYears = 3;
+  let warrantyYears = 0;
   if (/(\b5\s*(?:years?|yrs?|سنوات|سنة|اعوام)\b)/i.test(combined)) warrantyYears = 5;
+  else if (/(\b3\s*(?:years?|yrs?|سنوات|سنة|اعوام)\b)/i.test(combined)) warrantyYears = 3;
   else if (/(\b2\s*(?:years?|yrs?|سنتين|سنتان)\b)/i.test(combined)) warrantyYears = 2;
   else if (/(\b1\s*(?:year|yr|سنة)\b)/i.test(combined)) warrantyYears = 1;
 
   const expiryDate = addYearsIso(purchaseDate, warrantyYears);
+  const daysLeft = computeDaysRemaining(expiryDate);
 
   // Detect maintenance receipt clues (cost in EGP, repair keywords)
   const costMatch = combined.match(/(\d{2,6}(?:\.\d{1,2})?)\s*(?:egp|le|l\.e|جنيه|ج\.م)/i);
@@ -534,10 +538,10 @@ export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
       combined
     );
 
-  let repairTitleAr = 'صيانة دورية وفحص شامل';
-  let repairTitleEn = 'Preventive Maintenance & Inspection';
-  let partAr = 'فحص فني معتمد';
-  let partEn = 'Authorized Technical Check';
+  let repairTitleAr = isMaintenanceClue ? 'صيانة دورية وفحص شامل' : '';
+  let repairTitleEn = isMaintenanceClue ? 'Preventive Maintenance & Inspection' : '';
+  let partAr = isMaintenanceClue ? 'فحص فني معتمد' : '';
+  let partEn = isMaintenanceClue ? 'Authorized Technical Check' : '';
 
   if (/(فريون|freon|r410)/i.test(combined)) {
     repairTitleAr = 'شحن فريون وفحص ضغط التبريد';
@@ -561,10 +565,17 @@ export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
     partEn = 'Genuine Filter';
   }
 
+  const hasStructured = Boolean(
+    matchedBrand || category || nameEn || nameAr || model || serial || purchaseDate || qrText
+  );
+  const unreadable = !hasStructured && cleanRaw.length < 6;
+
   return {
     id: `dev-scan-${Date.now()}`,
-    brand: matchedBrand.brand,
-    brandAr: matchedBrand.brandAr,
+    unreadable,
+    rawText: cleanRaw,
+    brand: matchedBrand?.brand || '',
+    brandAr: matchedBrand?.brandAr || '',
     category,
     nameEn,
     nameAr,
@@ -572,14 +583,14 @@ export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
     serial,
     purchaseDate,
     expiryDate,
-    remainingPct: 100,
-    daysLeft: warrantyYears * 365,
+    remainingPct: expiryDate ? 100 : 0,
+    daysLeft,
     warrantyYears,
-    hotline: matchedBrand.hotline,
-    authorizedGroupEn: matchedBrand.groupEn,
-    authorizedGroupAr: matchedBrand.groupAr,
-    retailerEn: matchedRetailer.en,
-    retailerAr: matchedRetailer.ar,
+    hotline: matchedBrand?.hotline || '',
+    authorizedGroupEn: matchedBrand?.groupEn || '',
+    authorizedGroupAr: matchedBrand?.groupAr || '',
+    retailerEn: matchedRetailer?.en || '',
+    retailerAr: matchedRetailer?.ar || '',
     accentFrom: '#10b981',
     accentTo: '#059669',
     status: 'active',
@@ -595,68 +606,111 @@ export function parseEgyptianReceipt(rawText = '', qrText = '', fileName = '') {
 }
 
 /**
- * Merges Gemini Vision structured extraction with verified Egyptian Brand hotlines & date calculation.
+ * Merges structured vision extraction with verified Egyptian Brand hotlines & date calculation
+ * without inventing default fields when absent from the document.
  */
-export function mergeVisionWithReceiptParser(visionData, qrText = '', fileName = '') {
+export function mergeVisionWithReceiptParser(visionData, qrText = '', _fileName = '') {
   if (!visionData || typeof visionData !== 'object') {
-    return parseEgyptianReceipt('', qrText, fileName);
+    return parseEgyptianReceipt('', qrText);
   }
 
+  const rawText = String(visionData.rawText || '').trim();
   const baseFallback = parseEgyptianReceipt(
-    [visionData.brand, visionData.model, visionData.nameAr, visionData.nameEn, visionData.rawText]
+    [visionData.brand, visionData.model, visionData.nameAr, visionData.nameEn, rawText]
       .filter(Boolean)
       .join(' '),
-    qrText,
-    fileName
+    qrText
   );
 
-  const brandText = String(visionData.brand || '').trim().toLowerCase();
-  const catalogBrand =
-    BRAND_CATALOG.find(
-      (b) =>
-        b.brand.toLowerCase() === brandText ||
-        b.keys.some((k) => brandText.includes(k))
-    ) || null;
+  const brandRaw = String(visionData.brand || '').trim();
+  const brandText = brandRaw.toLowerCase();
+  const catalogBrand = brandText
+    ? BRAND_CATALOG.find(
+        (b) =>
+          b.brand.toLowerCase() === brandText ||
+          b.keys.some((k) => brandText.includes(k))
+      ) || null
+    : null;
 
-  const purchaseDate =
-    /^\d{4}-\d{2}-\d{2}$/.test(String(visionData.purchaseDate || '').trim())
-      ? String(visionData.purchaseDate).trim()
-      : baseFallback.purchaseDate;
-
-  const warrantyYears = Math.max(
-    1,
-    Math.min(10, Number(visionData.warrantyYears) || baseFallback.warrantyYears || 3)
+  const hasStructuredVision = Boolean(
+    brandRaw ||
+      visionData.nameAr?.trim() ||
+      visionData.nameEn?.trim() ||
+      visionData.model?.trim() ||
+      visionData.serial?.trim() ||
+      visionData.retailer?.trim() ||
+      visionData.purchaseDate?.trim() ||
+      qrText
   );
+  const unreadable = Boolean(visionData.unreadable) || (!hasStructuredVision && rawText.length < 6);
+
+  if (unreadable) {
+    return {
+      ...baseFallback,
+      unreadable: true,
+      rawText,
+      brand: '',
+      brandAr: '',
+      category: '',
+      nameAr: '',
+      nameEn: '',
+      model: '',
+      serial: '',
+      purchaseDate: '',
+      expiryDate: '',
+      remainingPct: 0,
+      daysLeft: 0,
+      warrantyYears: 0,
+      hotline: '',
+      authorizedGroupEn: '',
+      authorizedGroupAr: '',
+      retailerEn: '',
+      retailerAr: '',
+    };
+  }
+
+  const purchaseDate = /^\d{4}-\d{2}-\d{2}$/.test(String(visionData.purchaseDate || '').trim())
+    ? String(visionData.purchaseDate).trim()
+    : baseFallback.purchaseDate;
+
+  const parsedYears = Number(visionData.warrantyYears);
+  const warrantyYears =
+    Number.isFinite(parsedYears) && parsedYears > 0
+      ? Math.min(10, Math.round(parsedYears))
+      : baseFallback.warrantyYears || 0;
   const expiryDate = addYearsIso(purchaseDate, warrantyYears);
+
+  const resolvedBrand = catalogBrand?.brand || brandRaw || baseFallback.brand;
+  const resolvedBrandAr = catalogBrand?.brandAr || brandRaw || baseFallback.brandAr;
 
   return {
     ...baseFallback,
-    brand: catalogBrand?.brand || visionData.brand || baseFallback.brand,
-    brandAr: catalogBrand?.brandAr || visionData.brand || baseFallback.brandAr,
+    unreadable: false,
+    rawText: rawText || baseFallback.rawText,
+    brand: resolvedBrand,
+    brandAr: resolvedBrandAr,
     category: visionData.category || baseFallback.category,
-    nameAr: visionData.nameAr || baseFallback.nameAr,
-    nameEn: visionData.nameEn || baseFallback.nameEn,
-    model: visionData.model || baseFallback.model,
-    serial: visionData.serial || baseFallback.serial,
+    nameAr: String(visionData.nameAr || '').trim() || baseFallback.nameAr,
+    nameEn: String(visionData.nameEn || '').trim() || baseFallback.nameEn,
+    model: String(visionData.model || '').trim() || baseFallback.model,
+    serial: String(visionData.serial || '').trim() || baseFallback.serial,
     purchaseDate,
     expiryDate,
+    remainingPct: expiryDate ? 100 : 0,
     warrantyYears,
-    daysLeft: Math.max(
-      1,
-      Math.round((new Date(`${expiryDate}T00:00:00`).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-    ),
+    daysLeft: computeDaysRemaining(expiryDate),
     hotline: catalogBrand?.hotline || baseFallback.hotline,
     authorizedGroupEn: catalogBrand?.groupEn || baseFallback.authorizedGroupEn,
     authorizedGroupAr: catalogBrand?.groupAr || baseFallback.authorizedGroupAr,
-    retailerEn: visionData.retailer || baseFallback.retailerEn,
-    retailerAr: visionData.retailer || baseFallback.retailerAr,
+    retailerEn: String(visionData.retailer || '').trim() || baseFallback.retailerEn,
+    retailerAr: String(visionData.retailer || '').trim() || baseFallback.retailerAr,
     suggestedDocKind:
       visionData.docKind === 'maintenance' ? 'maintenance' : baseFallback.suggestedDocKind,
     detectedCostEgp:
       Number.isFinite(Number(visionData.costEgp)) && Number(visionData.costEgp) > 0
         ? Math.round(Number(visionData.costEgp))
         : baseFallback.detectedCostEgp,
-    repairTitleAr: visionData.repairTitleAr || baseFallback.repairTitleAr,
-    partAr: visionData.partAr || baseFallback.partAr,
+    repairTitleAr: String(visionData.repairTitleAr || '').trim() || baseFallback.repairTitleAr,
+    partAr: String(visionData.partAr || '').trim() || baseFallback.partAr,
   };
 }
