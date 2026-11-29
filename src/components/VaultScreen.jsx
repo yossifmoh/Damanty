@@ -181,7 +181,7 @@ function VaultVerticalTimeline({ device, photosCount, isAr, t }) {
                   {item.title}
                 </p>
                 {item.meta && (
-                  <p className="text-[11px] text-slate-500 dark:text-[#8E8E95] mt-0.5 font-mono truncate">
+                  <p className="text-[11px] text-slate-500 dark:text-[#8E8E95] mt-0.5 font-mono break-words leading-relaxed">
                     {item.meta}
                   </p>
                 )}
@@ -684,12 +684,12 @@ export default function VaultScreen({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={onNavigateScan}
-              className="flex items-center gap-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-3.5 text-start hover:border-[#22C55E]/40 transition-colors"
+              className="flex min-h-[60px] items-center gap-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] px-3.5 py-3 text-start hover:border-[#22C55E]/40 transition-colors"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-[#25252A] text-[#15803D] dark:text-[#22C55E]">
                 <ScanLine className="h-4 w-4" />
               </span>
-              <span className="text-xs font-extrabold text-slate-900 dark:text-[#F4F4F6] leading-tight">
+              <span className="text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-[#F4F4F6] leading-snug">
                 {t.vault.quickScanTile}
               </span>
             </motion.button>
@@ -699,12 +699,12 @@ export default function VaultScreen({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={onNavigateManual}
-              className="flex items-center gap-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-3.5 text-start hover:border-white/25 transition-colors"
+              className="flex min-h-[60px] items-center gap-2.5 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] px-3.5 py-3 text-start hover:border-white/25 transition-colors"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-[#25252A] text-slate-800 dark:text-white">
                 <Pencil className="h-4 w-4" />
               </span>
-              <span className="text-xs font-extrabold text-slate-900 dark:text-[#F4F4F6] leading-tight">
+              <span className="text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-[#F4F4F6] leading-snug">
                 {t.vault.quickManualTile}
               </span>
             </motion.button>
@@ -913,23 +913,20 @@ export default function VaultScreen({
                     <button
                       type="button"
                       onClick={(e) => handleCopySerial(e, device)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-[#232327] px-2.5 py-1 text-[11px] font-mono font-bold text-slate-700 dark:text-[#D4D4D8] hover:text-slate-900 dark:hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-[#232327] px-2.5 py-1 text-[11px] font-mono font-bold text-slate-700 dark:text-[#D4D4D8] hover:text-slate-900 dark:hover:text-white transition-colors max-w-full"
                     >
-                      <span>{device.serial}</span>
+                      <span className="truncate">{device.serial}</span>
                       {isCopied ? (
-                        <Check className="h-3 w-3 text-[#22C55E]" />
+                        <Check className="h-3 w-3 shrink-0 text-[#22C55E]" />
                       ) : (
-                        <Copy className="h-3 w-3 text-slate-400" />
+                        <Copy className="h-3 w-3 shrink-0 text-slate-400" />
                       )}
                       {isCopied && (
-                        <span className="text-[10px] font-sans text-[#22C55E]">
+                        <span className="text-[10px] font-sans text-[#22C55E] shrink-0">
                           {t.vault.copiedBadge}
                         </span>
                       )}
                     </button>
-                    <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-[#8E8E95]">
-                      {device.remainingPct}%
-                    </span>
                   </div>
                 )}
 
@@ -939,25 +936,25 @@ export default function VaultScreen({
                     remainingPct={device.remainingPct}
                     isExpiring={isExpiring}
                   />
-                  <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                    <div>
+                  <div className="mt-2 grid grid-cols-3 items-center gap-1 text-[11px]">
+                    <div className="min-w-0">
                       <span className="text-slate-400 dark:text-[#7C7C85] block text-[10px]">
                         {t.vault.purchased}
                       </span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-[#E4E4E7]">
+                      <span className="font-mono font-bold text-slate-800 dark:text-[#E4E4E7] text-[10.5px] sm:text-[11px]">
                         {device.purchaseDate || '—'}
                       </span>
                     </div>
                     <div className="text-center">
-                      <span className="rounded-full bg-slate-200/70 dark:bg-[#232327] px-2 py-0.5 text-[10px] font-extrabold text-slate-700 dark:text-[#D4D4D8]">
-                        {device.daysLeft} {t.vault.daysLeft}
+                      <span className="inline-flex items-center justify-center rounded-full bg-slate-200/70 dark:bg-[#232327] px-2 py-0.5 text-[10px] font-extrabold text-slate-700 dark:text-[#D4D4D8] whitespace-nowrap">
+                        {device.daysLeft} {t.vault.daysLeft} • {device.remainingPct}%
                       </span>
                     </div>
-                    <div className="text-end">
+                    <div className="text-end min-w-0">
                       <span className="text-slate-400 dark:text-[#7C7C85] block text-[10px]">
                         {t.vault.expires}
                       </span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-[#E4E4E7]">
+                      <span className="font-mono font-bold text-slate-800 dark:text-[#E4E4E7] text-[10.5px] sm:text-[11px]">
                         {device.expiryDate || '—'}
                       </span>
                     </div>
@@ -978,14 +975,6 @@ export default function VaultScreen({
                   </div>
                 </div>
               </motion.div>
-
-              {/* Subtle Packsy Stacked Deck Layered Peek on Hero Card */}
-              {index === 0 && filteredDevices.length > 1 && !trimmedVaultQuery && (
-                <>
-                  <div className="mx-5 -mt-1.5 h-2.5 rounded-b-2xl bg-[#6864FF]/80" />
-                  <div className="mx-9 -mt-1 h-2 rounded-b-2xl bg-[#EE6352]/80" />
-                </>
-              )}
             </div>
           );
         })}
@@ -1289,10 +1278,10 @@ export default function VaultScreen({
                 <motion.a
                   whileTap={{ scale: 0.96 }}
                   href={`tel:${selectedDevice.hotline}`}
-                  className="flex items-center justify-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3 py-3 text-xs font-extrabold shadow-md"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3 py-2.5 text-[11px] sm:text-xs font-extrabold shadow-md text-center leading-tight"
                 >
-                  <PhoneCall className="h-4 w-4 text-[#22C55E]" />
-                  <span>
+                  <PhoneCall className="h-4 w-4 shrink-0 text-[#22C55E]" />
+                  <span className="truncate">
                     {t.vault.callHotline} ({selectedDevice.hotline})
                   </span>
                 </motion.a>
@@ -1303,10 +1292,10 @@ export default function VaultScreen({
                     setSelectedDevice(null);
                     onNavigateDiagnostics(id);
                   }}
-                  className="flex items-center justify-center gap-2 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#19191C] px-3 py-3 text-xs font-extrabold text-slate-900 dark:text-white"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-white dark:bg-[#19191C] px-3 py-2.5 text-[11px] sm:text-xs font-extrabold text-slate-900 dark:text-white leading-tight"
                 >
-                  <Wrench className="h-4 w-4 text-[#22C55E]" />
-                  <span>{t.tabs.diagnostics}</span>
+                  <Wrench className="h-4 w-4 shrink-0 text-[#22C55E]" />
+                  <span className="truncate">{t.tabs.diagnostics}</span>
                 </motion.button>
               </div>
 

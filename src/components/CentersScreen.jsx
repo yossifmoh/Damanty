@@ -87,12 +87,12 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
 
       {/* City & Brand Filter Chips (Packsy White Active Pill) */}
       <div className={`space-y-2 ${getTourBlockClass(false, isCentersTour)}`}>
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap gap-1.5">
           {cities.map((c) => (
             <button
               key={c.key}
               onClick={() => setCityFilter(c.key)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-colors ${
                 cityFilter === c.key
                   ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
                   : 'bg-white dark:bg-[#1C1C20] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-[#9898A0]'
@@ -102,12 +102,12 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
             </button>
           ))}
         </div>
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap gap-1.5">
           {brands.map((b) => (
             <button
               key={b.key}
               onClick={() => setBrandFilter(b.key)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-colors ${
                 brandFilter === b.key
                   ? 'bg-[#22C55E] text-[#111113]'
                   : 'bg-white dark:bg-[#1C1C20] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-[#9898A0]'

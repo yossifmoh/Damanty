@@ -659,31 +659,31 @@ export default function App() {
         {/* Main Content Column */}
         <div className="relative flex flex-1 min-w-0 flex-col min-h-[100dvh] md:h-[100dvh] md:overflow-hidden">
           {/* Mobile Top Bar (Packsy Clean Matte Header with Circular Action Pills) */}
-          <header className="md:hidden sticky top-0 pt-safe shrink-0 z-30 flex items-center justify-between px-4 py-3 border-b border-black/[0.05] dark:border-white/[0.06] bg-[#F3F4F6]/90 dark:bg-[#0E0E10]/90 backdrop-blur-xl">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#22C55E] text-[#0E0E10] shadow-md shadow-[#22C55E]/20">
+          <header className="md:hidden sticky top-0 pt-safe shrink-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-black/[0.05] dark:border-white/[0.06] bg-[#F3F4F6]/90 dark:bg-[#0E0E10]/90 backdrop-blur-xl">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#22C55E] text-[#0E0E10] shadow-md shadow-[#22C55E]/20">
                 <ShieldCheck className="h-5 w-5 stroke-[2.5]" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-base font-extrabold tracking-tight leading-none">
+                  <h1 className="text-sm sm:text-base font-extrabold tracking-tight leading-none truncate">
                     {t.appName}
                   </h1>
                   {b2bMode && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5C84C] px-1.5 py-0.5 text-[9px] font-extrabold text-[#111113]">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5C84C] px-1.5 py-0.5 text-[9px] font-extrabold text-[#111113] shrink-0">
                       <Building2 className="h-2.5 w-2.5" />
                       B2B
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-medium text-slate-400 dark:text-[#7C7C85]">
+                <span className="text-[10px] font-medium text-slate-400 dark:text-[#7C7C85] block truncate">
                   {t.appSub}
                 </span>
               </div>
             </div>
 
             {/* Circular Quick Actions matching Packsy Top Chrome */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={openTour}
@@ -695,7 +695,7 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => navigateTab('account')}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] px-2.5 text-[11px] font-bold text-slate-800 dark:text-[#F4F4F6] max-w-[125px]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] px-2.5 text-[11px] font-bold text-slate-800 dark:text-[#F4F4F6] max-w-[96px] sm:max-w-[125px]"
               >
                 <UserCircle2 className="h-3.5 w-3.5 text-[#22C55E] shrink-0" />
                 <span className="truncate">
@@ -728,7 +728,7 @@ export default function App() {
           {/* Scrollable Screen Body */}
           <main
             ref={mainScrollRef}
-            className="flex-1 md:overflow-y-auto no-scrollbar px-4 md:px-8 pt-4 md:pt-7"
+            className="flex-1 md:overflow-y-auto no-scrollbar px-3.5 sm:px-4 md:px-8 pt-3.5 md:pt-7 pb-6 md:pb-8"
           >
             <div className="mx-auto w-full max-w-5xl">
               <motion.div

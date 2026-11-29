@@ -724,7 +724,7 @@ export default function ScannerScreen({
 
       {/* Packsy 3-Step Horizontal Registration Stepper */}
       <div className={`max-w-xl space-y-2 ${getTourBlockClass(false, isScanTour)}`}>
-        <div className="flex items-center gap-0" dir="ltr">
+        <div className="flex items-center gap-0" dir={isAr ? 'rtl' : 'ltr'}>
           {[
             { label: t.scanner.stepMethod, stepNum: 1 },
             { label: t.scanner.stepDetails, stepNum: 2 },
@@ -755,7 +755,7 @@ export default function ScannerScreen({
                     }`}
                   />
                   <span
-                    className={`text-[10px] font-bold ${
+                    className={`text-[10px] sm:text-[11px] font-bold whitespace-nowrap ${
                       isCurrent || isDone
                         ? 'text-slate-900 dark:text-white'
                         : 'text-slate-400 dark:text-[#7C7C85]'
@@ -948,11 +948,11 @@ export default function ScannerScreen({
 
           {saveTarget === 'new' ? (
             <div className="space-y-4 text-xs">
-              {/* Packsy-Inspired Live Color-Blocked Warranty Card Preview */}
+              {/* Live Warranty Card Preview */}
               <div
                 style={{
-                  background: `linear-gradient(135deg, ${manualForm.accentFrom || '#EE6352'}, ${
-                    manualForm.accentTo || '#5E5CE6'
+                  background: `linear-gradient(135deg, ${manualForm.accentFrom || '#10B981'}, ${
+                    manualForm.accentTo || '#065F46'
                   })`,
                 }}
                 className="relative overflow-hidden rounded-3xl p-4 sm:p-5 text-white shadow-lg"

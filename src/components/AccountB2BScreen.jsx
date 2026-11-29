@@ -133,8 +133,8 @@ export default function AccountB2BScreen({
           true
         )}`}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0 flex-1">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#22C55E]">
               <User className="h-6 w-6" />
             </div>

@@ -483,23 +483,23 @@ export default function DiagnosticsScreen({
                 </p>
               )}
 
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#22C55E]">
-                    <Cpu className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#22C55E]">
+                      <Cpu className="h-5 w-5" />
+                    </div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
                       {displayTitle}
                     </h3>
-                    <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#8E8E95]">
-                      {displayReply}
-                    </p>
                   </div>
+                  <span className="shrink-0 rounded-full bg-[#F5C84C] px-2.5 py-1 text-[10px] font-extrabold text-[#111113]">
+                    {t.diagnostics.saveBadge} {localGuide.savedEgp || 500} {t.diagnostics.egp}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F5C84C] px-2.5 py-1 text-[10px] font-extrabold text-[#111113]">
-                  {t.diagnostics.saveBadge} {localGuide.savedEgp || 500} {t.diagnostics.egp}
-                </span>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-[#8E8E95]">
+                  {displayReply}
+                </p>
               </div>
 
               {/* Checklist Progress */}
