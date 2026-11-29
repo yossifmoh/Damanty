@@ -32,7 +32,7 @@ const OCR_SCHEMA = {
     category: {
       type: 'string',
       enum: [
-        '',
+        'unknown',
         'ac',
         'washer',
         'fridge',
@@ -52,7 +52,7 @@ const OCR_SCHEMA = {
     purchaseDate: { type: 'string' },
     warrantyYears: { type: 'integer' },
     retailer: { type: 'string' },
-    docKind: { type: 'string', enum: ['', 'warranty', 'maintenance'] },
+    docKind: { type: 'string', enum: ['unknown', 'warranty', 'maintenance'] },
     repairTitleAr: { type: 'string' },
     partAr: { type: 'string' },
     costEgp: { type: 'integer' },
@@ -117,10 +117,10 @@ export default async function handler(req, res) {
   const systemText =
     `Extract ONLY text and fields literally visible in this image (printed or handwritten Arabic/English). ` +
     `NEVER guess, invent, or fill in default brands, models, serials, dates, or warranty years. ` +
-    `If a field is NOT visibly present in the image, return "" for strings, "" for category/docKind, and 0 for integers. ` +
+    `If a field is NOT visibly present in the image, return "" for text strings, "unknown" for category/docKind, and 0 for integers. ` +
     `Transcribe all legible Arabic/English text visible in the image into rawText (up to 500 chars). ` +
     `Set unreadable=true when the image is blank, too blurry, or has no readable receipt, warranty, document, or appliance info; otherwise set unreadable=false. ` +
-    `Dates must be YYYY-MM-DD when visible, else "". Set docKind='maintenance' only if clearly a repair/service bill with parts/labor cost, 'warranty' if clearly a purchase/warranty document, else ''.`;
+    `Dates must be YYYY-MM-DD when visible, else "". Set docKind='maintenance' only if clearly a repair/service bill with parts/labor cost, 'warranty' if clearly a purchase/warranty document, else 'unknown'.`;
 
   const result = await callGeminiStructured({
     models: OCR_MODELS,
@@ -165,8 +165,14 @@ export default async function handler(req, res) {
     rawExtracted.retailer?.trim()
   );
   const unreadable = Boolean(rawExtracted.unreadable) || (!hasAnyStructuredField && rawText.length < 6);
+  const category =
+    !rawExtracted.category || rawExtracted.category === 'unknown' ? '' : rawExtracted.category;
+  const docKind =
+    !rawExtracted.docKind || rawExtracted.docKind === 'unknown' ? '' : rawExtracted.docKind;
   const extracted = {
     ...rawExtracted,
+    category,
+    docKind,
     unreadable,
     rawText,
   };
