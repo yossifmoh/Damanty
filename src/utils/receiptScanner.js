@@ -363,8 +363,8 @@ function compressImageForVision(dataUrl, maxDim = 960, quality = 0.74) {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, w, h);
       const compressedUrl = canvas.toDataURL('image/jpeg', quality);
-      const base64 = compressedUrl.split(',')[1] || '';
-      resolve({ base64, mimeType: 'image/jpeg' });
+      const imageBase64 = compressedUrl.split(',')[1] || '';
+      resolve({ imageBase64, mimeType: 'image/jpeg' });
     };
     img.onerror = () => resolve(null);
     img.src = dataUrl;
@@ -378,7 +378,7 @@ export async function extractFromImageSource(dataUrl, onProgress) {
   // 1. Try ultra-low-token Gemini Vision OCR first (great for Arabic & handwritten receipts)
   onProgress?.(28);
   const compressed = await compressImageForVision(dataUrl, 960, 0.74);
-  if (compressed?.base64) {
+  if (compressed?.imageBase64) {
     onProgress?.(50);
     const aiRes = await requestGeminiVisionOcr(compressed);
     if (aiRes?.ok && aiRes.extracted) {

@@ -101,6 +101,7 @@ export async function callGeminiStructured({
   userParts,
   responseSchema,
   mediaResolution = null,
+  maxOutputTokens = null,
   temperature = 0.2,
   timeoutMs = 15000,
 }) {
@@ -115,7 +116,7 @@ export async function callGeminiStructured({
       responseMimeType: 'application/json',
       responseSchema,
       temperature,
-      maxOutputTokens: modelSpec.maxOutputTokens,
+      maxOutputTokens: maxOutputTokens || modelSpec.maxOutputTokens,
     };
     if (modelSpec.thinkingConfig) {
       generationConfig.thinkingConfig = modelSpec.thinkingConfig;
@@ -154,7 +155,7 @@ export async function callGeminiStructured({
           status: apiRes.status,
           detail: errText.slice(0, 220),
         };
-        if (apiRes.status === 404 || apiRes.status === 400) {
+        if ([400, 404, 429, 500, 502, 503, 504].includes(apiRes.status)) {
           continue;
         }
         break;

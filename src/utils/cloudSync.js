@@ -345,14 +345,15 @@ export async function requestAiDiagnosis({ query, lang, device, devices }) {
   }
 }
 
-export async function requestGeminiVisionOcr({ imageBase64, mimeType = 'image/jpeg' }) {
+export async function requestGeminiVisionOcr({ imageBase64, base64, mimeType = 'image/jpeg' }) {
   try {
+    const cleanBase64 = imageBase64 || base64 || '';
     const res = await fetch('/api/ocr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({
-        imageBase64,
+        imageBase64: cleanBase64,
         mimeType,
       }),
     });
