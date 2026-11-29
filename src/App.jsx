@@ -527,24 +527,19 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-[100dvh] w-full bg-[#f8fafc] dark:bg-[#060913] text-slate-900 dark:text-slate-100 transition-colors duration-300 ${
+      className={`min-h-[100dvh] w-full bg-[#F3F4F6] dark:bg-[#0E0E10] text-[#111113] dark:text-[#F4F4F6] transition-colors duration-300 ${
         isAr ? 'font-cairo' : 'font-jakarta'
       }`}
     >
-      {/* Subtle Ambient Glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 start-1/3 h-[420px] w-[420px] rounded-full bg-emerald-500/10 blur-[120px]" />
-      </div>
-
       {/* Responsive Shell: Sidebar on Desktop (md+), Mobile App Shell on Mobile */}
       <div className="relative flex min-h-[100dvh] md:h-[100dvh] w-full flex-col md:flex-row">
-        {/* Desktop Sidebar Navigation */}
-        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between border-e border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-[#090e1c]/90 backdrop-blur-xl p-5 z-20">
+        {/* Desktop Sidebar Navigation (Packsy Matte Surface) */}
+        <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between border-e border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#141416] p-5 z-20">
           <div className="space-y-6">
             {/* Brand */}
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-lg shadow-emerald-500/25">
-                <ShieldCheck className="h-5 w-5 stroke-[2.4]" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#22C55E] text-[#0E0E10] shadow-md shadow-[#22C55E]/20">
+                <ShieldCheck className="h-5 w-5 stroke-[2.5]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -552,13 +547,13 @@ export default function App() {
                     {t.appName}
                   </h1>
                   {b2bMode && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-600 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5C84C] px-2 py-0.5 text-[9px] font-extrabold text-[#111113]">
                       <Building2 className="h-2.5 w-2.5" />
                       B2B
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] font-medium text-slate-400">
+                <span className="text-[11px] font-medium text-slate-400 dark:text-[#7C7C85]">
                   {t.appSub}
                 </span>
               </div>
@@ -611,20 +606,20 @@ export default function App() {
           </div>
 
           {/* Desktop Quick Toggles & Account Status */}
-          <div className="space-y-2.5 pt-4 border-t border-slate-200/70 dark:border-white/10">
+          <div className="space-y-2.5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08]">
             <button
               onClick={() => navigateTab('account')}
-              className="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-start hover:border-emerald-500/40 transition-colors"
+              className="w-full flex items-center justify-between gap-2 rounded-2xl border border-black/[0.07] dark:border-white/[0.08] bg-slate-50 dark:bg-[#1C1C20] px-3.5 py-2.5 text-start hover:border-white/25 transition-colors"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <UserCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
-                <span className="text-xs font-bold truncate text-slate-800 dark:text-slate-100">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <UserCircle2 className="h-4 w-4 text-[#22C55E] shrink-0" />
+                <span className="text-xs font-bold truncate text-slate-800 dark:text-[#F4F4F6]">
                   {user ? getDisplayNickname(user.name) : t.account.signInBtn}
                 </span>
               </div>
               <span
                 className={`h-2 w-2 rounded-full shrink-0 ${
-                  user ? 'bg-emerald-500' : 'bg-amber-500'
+                  user ? 'bg-[#22C55E]' : 'bg-[#F5C84C]'
                 }`}
               />
             </button>
@@ -632,7 +627,7 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={openTour}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 p-2 text-emerald-600 dark:text-emerald-400"
+                className="rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-slate-100 dark:bg-[#1C1C20] p-2.5 text-slate-700 dark:text-[#F4F4F6]"
                 aria-label={t.tutorial.openTourBtn}
                 title={t.tutorial.openTourBtn}
               >
@@ -641,14 +636,14 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-                className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 py-2 text-xs font-extrabold text-emerald-600 dark:text-emerald-400"
+                className="flex-1 rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-slate-100 dark:bg-[#1C1C20] py-2 text-xs font-extrabold text-slate-800 dark:text-[#F4F4F6]"
               >
                 {lang === 'ar' ? 'English (EN)' : 'العربية (AR)'}
               </motion.button>
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 p-2 text-slate-700 dark:text-amber-400"
+                className="rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-slate-100 dark:bg-[#1C1C20] p-2.5 text-slate-700 dark:text-[#F5C84C]"
                 aria-label="Toggle Theme"
               >
                 {theme === 'dark' ? (
@@ -663,11 +658,11 @@ export default function App() {
 
         {/* Main Content Column */}
         <div className="relative flex flex-1 min-w-0 flex-col min-h-[100dvh] md:h-[100dvh] md:overflow-hidden">
-          {/* Mobile Top Bar (hidden on Desktop md+) */}
-          <header className="md:hidden sticky top-0 pt-safe shrink-0 z-30 flex items-center justify-between px-4 py-3 border-b border-slate-200/70 dark:border-white/10 bg-white/85 dark:bg-[#060913]/85 backdrop-blur-xl">
+          {/* Mobile Top Bar (Packsy Clean Matte Header with Circular Action Pills) */}
+          <header className="md:hidden sticky top-0 pt-safe shrink-0 z-30 flex items-center justify-between px-4 py-3 border-b border-black/[0.05] dark:border-white/[0.06] bg-[#F3F4F6]/90 dark:bg-[#0E0E10]/90 backdrop-blur-xl">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-md shadow-emerald-500/25">
-                <ShieldCheck className="h-5 w-5 stroke-[2.4]" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#22C55E] text-[#0E0E10] shadow-md shadow-[#22C55E]/20">
+                <ShieldCheck className="h-5 w-5 stroke-[2.5]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -675,24 +670,24 @@ export default function App() {
                     {t.appName}
                   </h1>
                   {b2bMode && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-600 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F5C84C] px-1.5 py-0.5 text-[9px] font-extrabold text-[#111113]">
                       <Building2 className="h-2.5 w-2.5" />
                       B2B
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] font-medium text-slate-400">
+                <span className="text-[10px] font-medium text-slate-400 dark:text-[#7C7C85]">
                   {t.appSub}
                 </span>
               </div>
             </div>
 
-            {/* Instant Account + Tour + AR/EN & Night/Light Toggles */}
+            {/* Circular Quick Actions matching Packsy Top Chrome */}
             <div className="flex items-center gap-1.5">
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={openTour}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 p-1.5 text-emerald-600 dark:text-emerald-400"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] text-slate-700 dark:text-[#F4F4F6]"
                 aria-label={t.tutorial.openTourBtn}
               >
                 <HelpCircle className="h-4 w-4" />
@@ -700,9 +695,9 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => navigateTab('account')}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 max-w-[132px]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] px-2.5 text-[11px] font-bold text-slate-800 dark:text-[#F4F4F6] max-w-[125px]"
               >
-                <UserCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                <UserCircle2 className="h-3.5 w-3.5 text-[#22C55E] shrink-0" />
                 <span className="truncate">
                   {user ? getDisplayNickname(user.name) : isAr ? 'دخول' : 'Sign In'}
                 </span>
@@ -710,7 +705,7 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400"
+                className="flex h-8 items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] px-2.5 text-[11px] font-extrabold text-slate-800 dark:text-[#F4F4F6]"
                 aria-label="Toggle Language"
               >
                 {lang === 'ar' ? 'EN' : 'AR'}
@@ -718,7 +713,7 @@ export default function App() {
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 onClick={() => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))}
-                className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900 p-1.5 text-slate-700 dark:text-amber-400"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#1C1C20] text-slate-700 dark:text-[#F5C84C]"
                 aria-label="Toggle Theme"
               >
                 {theme === 'dark' ? (
@@ -813,15 +808,15 @@ export default function App() {
             </div>
           </main>
 
-          {/* Mobile Floating Bottom Navigation Bar (fixed to viewport bottom, hidden on Desktop md+) */}
+          {/* Mobile Floating Packsy-Style Expanding Pill Bottom Navigation Bar */}
           <nav className="md:hidden pointer-events-none fixed bottom-0 inset-x-0 z-40 px-3 pb-safe">
-            <div className="pointer-events-auto relative mx-auto flex items-center justify-between rounded-3xl border border-slate-200/80 dark:border-white/15 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl px-2 py-2 shadow-2xl shadow-black/25">
+            <div className="pointer-events-auto relative mx-auto max-w-[390px] flex items-center justify-between gap-1 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-white/95 dark:bg-[#19191C]/95 backdrop-blur-2xl px-2 py-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.42)]">
               <NavTab
                 active={activeTab === 'vault'}
                 tourHighlight={tourTab === 'vault'}
                 tourDimmed={Boolean(tourTab) && tourTab !== 'vault'}
                 onClick={() => navigateTab('vault')}
-                icon={<ShieldCheck className="h-5 w-5" />}
+                icon={<ShieldCheck className="h-[18px] w-[18px] shrink-0" />}
                 label={t.tabs.vault}
               />
               <NavTab
@@ -829,43 +824,24 @@ export default function App() {
                 tourHighlight={tourTab === 'diagnostics'}
                 tourDimmed={Boolean(tourTab) && tourTab !== 'diagnostics'}
                 onClick={() => navigateTab('diagnostics')}
-                icon={<Wrench className="h-5 w-5" />}
+                icon={<Wrench className="h-[18px] w-[18px] shrink-0" />}
                 label={t.tabs.diagnostics}
               />
-
-              {/* Central Floating Emerald AI Scan Button */}
-              <div
-                className={`relative -mt-8 flex flex-col items-center transition-all duration-300 ${
-                  Boolean(tourTab) && tourTab !== 'scan'
-                    ? 'blur-[1.5px] opacity-45'
-                    : ''
-                }`}
-              >
-                <motion.button
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => navigateTab('scan')}
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-xl shadow-emerald-500/40 border-4 border-[#f8fafc] dark:border-[#060913] transition-all ${
-                    tourTab === 'scan'
-                      ? 'ring-4 ring-emerald-300 shadow-[0_0_26px_rgba(16,185,129,0.85)] scale-105'
-                      : activeTab === 'scan'
-                      ? 'ring-2 ring-emerald-400'
-                      : ''
-                  }`}
-                  aria-label={t.tabs.scan}
-                >
-                  <ScanLine className="h-6 w-6 stroke-[2.4]" />
-                </motion.button>
-                <span className="mt-1 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
-                  {t.tabs.scan}
-                </span>
-              </div>
-
+              <NavTab
+                active={activeTab === 'scan'}
+                tourHighlight={tourTab === 'scan'}
+                tourDimmed={Boolean(tourTab) && tourTab !== 'scan'}
+                onClick={() => navigateTab('scan')}
+                icon={<ScanLine className="h-[18px] w-[18px] shrink-0" />}
+                label={t.tabs.scan}
+                accentDot
+              />
               <NavTab
                 active={activeTab === 'centers'}
                 tourHighlight={tourTab === 'centers'}
                 tourDimmed={Boolean(tourTab) && tourTab !== 'centers'}
                 onClick={() => navigateTab('centers')}
-                icon={<MapPin className="h-5 w-5" />}
+                icon={<MapPin className="h-[18px] w-[18px] shrink-0" />}
                 label={t.tabs.centers}
               />
               <NavTab
@@ -873,7 +849,7 @@ export default function App() {
                 tourHighlight={tourTab === 'account'}
                 tourDimmed={Boolean(tourTab) && tourTab !== 'account'}
                 onClick={() => navigateTab('account')}
-                icon={<UserCircle2 className="h-5 w-5" />}
+                icon={<UserCircle2 className="h-[18px] w-[18px] shrink-0" />}
                 label={t.tabs.account}
               />
             </div>
@@ -909,18 +885,18 @@ function SidebarItem({
     <motion.button
       whileTap={{ scale: 0.98 }}
       onClick={onClick}
-      className={`w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 text-xs font-bold transition-all ${
+      className={`w-full flex items-center gap-3 rounded-full px-4 py-3 text-xs font-extrabold transition-all ${
         tourHighlight
-          ? 'ring-2 ring-emerald-400 ring-offset-2 ring-offset-white dark:ring-offset-[#090e1c] shadow-[0_0_24px_rgba(16,185,129,0.5)] '
+          ? 'ring-2 ring-[#22C55E] ring-offset-2 ring-offset-white dark:ring-offset-[#141416] shadow-[0_0_24px_rgba(34,197,94,0.45)] '
           : tourDimmed
           ? 'blur-[1.5px] opacity-45 '
           : ''
       }${
         active
-          ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
+          ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-lg'
           : highlight
-          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20'
-          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5'
+          ? 'bg-[#22C55E]/10 text-[#15803D] dark:text-[#22C55E] border border-[#22C55E]/25 hover:bg-[#22C55E]/20'
+          : 'text-slate-600 dark:text-[#9898A0] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] dark:hover:text-white'
       }`}
     >
       {icon}
@@ -936,27 +912,35 @@ function NavTab({
   onClick,
   icon,
   label,
+  accentDot = false,
 }) {
   return (
     <motion.button
+      layout
       whileTap={{ scale: 0.92 }}
       onClick={onClick}
-      className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-all ${
+      aria-label={label}
+      className={`relative flex items-center justify-center rounded-full transition-all ${
         tourHighlight
-          ? 'bg-emerald-500/15 ring-2 ring-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.45)] '
+          ? 'ring-2 ring-[#22C55E] shadow-[0_0_16px_rgba(34,197,94,0.5)] '
           : tourDimmed
           ? 'blur-[1.5px] opacity-45 '
           : ''
       }${
         active
-          ? 'text-emerald-600 dark:text-emerald-400'
-          : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
+          ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3.5 py-2.5 gap-1.5 shadow-md shrink-0'
+          : 'flex-1 py-2.5 px-2 text-slate-400 dark:text-[#7C7C85] hover:text-slate-700 dark:hover:text-white'
       }`}
     >
       {icon}
-      <span className="text-[10px] font-bold leading-tight truncate max-w-[74px]">
-        {label}
-      </span>
+      {active && (
+        <span className="text-[11px] font-extrabold whitespace-nowrap leading-none">
+          {label}
+        </span>
+      )}
+      {!active && accentDot && (
+        <span className="absolute top-2 end-2 h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+      )}
     </motion.button>
   );
 }

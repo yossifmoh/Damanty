@@ -44,6 +44,21 @@ const CATEGORY_OPTIONS = [
   { value: 'appliance', ar: 'جهاز منزلي آخر', en: 'Other Appliance' },
 ];
 
+const MATTE_INPUT_CLS =
+  'w-full rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F7F7F9] dark:bg-[#111113] px-3 py-2.5 text-xs font-bold text-slate-900 dark:text-white focus:border-[#22C55E] focus:outline-none transition-colors';
+
+const SAVE_TARGET_CAPSULE_CLS =
+  'grid grid-cols-2 gap-1.5 rounded-full bg-[#F7F7F9] dark:bg-[#111113] p-1 border border-black/[0.06] dark:border-white/[0.08]';
+
+const getSaveTargetBtnClass = (isActive, isMaint = false) =>
+  `rounded-full py-2 px-3 text-[11px] font-extrabold transition-all ${
+    isActive
+      ? isMaint
+        ? 'bg-[#F5C84C] text-[#111113] shadow-sm'
+        : 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
+      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+  }`;
+
 function computeExpiryAndDays(purchaseDate, years) {
   const numYears = Number(years || 0);
   if (!purchaseDate || !numYears || numYears <= 0) {
@@ -707,9 +722,66 @@ export default function ScannerScreen({
         </p>
       </div>
 
-      {/* Mode Switcher */}
+      {/* Packsy 3-Step Horizontal Registration Stepper */}
+      <div className={`max-w-xl space-y-2 ${getTourBlockClass(false, isScanTour)}`}>
+        <div className="flex items-center gap-0" dir="ltr">
+          {[
+            { label: t.scanner.stepMethod, stepNum: 1 },
+            { label: t.scanner.stepDetails, stepNum: 2 },
+            { label: t.scanner.stepSave, stepNum: 3 },
+          ].map((s, idx) => {
+            const activeStep =
+              mode === 'manual'
+                ? manualForm.nameAr || manualForm.brand || manualForm.serial
+                  ? 3
+                  : 2
+                : ocrResult
+                ? 3
+                : scanning
+                ? 2
+                : 1;
+            const isDone = s.stepNum < activeStep;
+            const isCurrent = s.stepNum === activeStep;
+            return (
+              <React.Fragment key={s.stepNum}>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full transition-all ${
+                      isCurrent
+                        ? 'bg-white ring-[3px] ring-[#22C55E] shadow-[0_0_10px_#22C55E]'
+                        : isDone
+                        ? 'bg-[#22C55E]'
+                        : 'bg-slate-300 dark:bg-[#3A3A42]'
+                    }`}
+                  />
+                  <span
+                    className={`text-[10px] font-bold ${
+                      isCurrent || isDone
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-400 dark:text-[#7C7C85]'
+                    }`}
+                  >
+                    {s.label}
+                  </span>
+                </div>
+                {idx < 2 && (
+                  <div
+                    className={`flex-1 mx-2 ${
+                      isDone
+                        ? 'h-0.5 bg-[#22C55E]'
+                        : 'border-t-2 border-dashed border-slate-300 dark:border-[#34343B]'
+                    }`}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Mode Switcher (Packsy Matte Capsule + Off-White Active Pill) */}
       <div
-        className={`grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900/80 p-1.5 max-w-xl ${getTourBlockClass(
+        className={`grid grid-cols-3 gap-1 rounded-full border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-1 max-w-xl shadow-sm ${getTourBlockClass(
           false,
           isScanTour
         )}`}
@@ -721,10 +793,10 @@ export default function ScannerScreen({
             setManualError('');
             setScanning(false);
           }}
-          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2 text-[11px] sm:text-xs font-bold transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-full py-2.5 px-2 text-[11px] sm:text-xs font-extrabold transition-all ${
             mode === 'ocr'
-              ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'text-slate-600 dark:text-slate-300'
+              ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
+              : 'text-slate-600 dark:text-[#9898A0]'
           }`}
         >
           <FileText className="h-4 w-4 shrink-0" />
@@ -739,10 +811,10 @@ export default function ScannerScreen({
             setScanning(false);
           }}
           data-testid="mode-manual-tab"
-          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2 text-[11px] sm:text-xs font-bold transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-full py-2.5 px-2 text-[11px] sm:text-xs font-extrabold transition-all ${
             mode === 'manual'
-              ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'text-slate-600 dark:text-slate-300'
+              ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
+              : 'text-slate-600 dark:text-[#9898A0]'
           }`}
         >
           <Pencil className="h-4 w-4 shrink-0" />
@@ -756,10 +828,10 @@ export default function ScannerScreen({
             setManualError('');
             setScanning(false);
           }}
-          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-2 text-[11px] sm:text-xs font-bold transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-full py-2.5 px-2 text-[11px] sm:text-xs font-extrabold transition-all ${
             mode === 'antifake'
-              ? 'bg-emerald-500 text-slate-950 shadow-md'
-              : 'text-slate-600 dark:text-slate-300'
+              ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
+              : 'text-slate-600 dark:text-[#9898A0]'
           }`}
         >
           <ShieldCheck className="h-4 w-4 shrink-0" />
@@ -834,11 +906,13 @@ export default function ScannerScreen({
       />
 
       {mode === 'manual' ? (
-        <div className="max-w-2xl rounded-2xl border border-emerald-500/30 bg-white/95 dark:bg-slate-900/80 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div className="max-w-2xl rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-4 sm:p-6 space-y-5 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <Pencil className="h-4 w-4 text-emerald-500" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#22C55E]">
+                  <Pencil className="h-3.5 w-3.5" />
+                </span>
                 {t.scanner.manualTitle}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
@@ -848,26 +922,18 @@ export default function ScannerScreen({
           </div>
 
           {devices.length > 0 && (
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 p-1">
+            <div className={SAVE_TARGET_CAPSULE_CLS}>
               <button
                 type="button"
                 onClick={() => setSaveTarget('new')}
-                className={`rounded-lg py-2 px-2 text-[11px] font-bold transition-all ${
-                  saveTarget === 'new'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
+                className={getSaveTargetBtnClass(saveTarget === 'new')}
               >
                 {t.scanner.saveTargetNew}
               </button>
               <button
                 type="button"
                 onClick={() => setSaveTarget('maintenance')}
-                className={`rounded-lg py-2 px-2 text-[11px] font-bold transition-all ${
-                  saveTarget === 'maintenance'
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
+                className={getSaveTargetBtnClass(saveTarget === 'maintenance', true)}
               >
                 {t.scanner.saveTargetMaint}
               </button>
@@ -875,13 +941,79 @@ export default function ScannerScreen({
           )}
 
           {manualError && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-600 dark:text-rose-300">
+            <div className="rounded-2xl border border-[#EE6352]/40 bg-[#EE6352]/10 px-3.5 py-2.5 text-xs font-bold text-[#EE6352]">
               {manualError}
             </div>
           )}
 
           {saveTarget === 'new' ? (
-            <div className="space-y-3 text-xs">
+            <div className="space-y-4 text-xs">
+              {/* Packsy-Inspired Live Color-Blocked Warranty Card Preview */}
+              <div
+                style={{
+                  background: `linear-gradient(135deg, ${manualForm.accentFrom || '#EE6352'}, ${
+                    manualForm.accentTo || '#5E5CE6'
+                  })`,
+                }}
+                className="relative overflow-hidden rounded-3xl p-4 sm:p-5 text-white shadow-lg"
+              >
+                <div className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-white/15 blur-2xl" />
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#111113] shadow-sm">
+                    <Sparkles className="h-3 w-3 text-[#22C55E]" />
+                    <span>{manualForm.brand || t.appName}</span>
+                  </span>
+                  <span className="rounded-full bg-black/25 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white/95">
+                    {t.scanner.liveCardLabel}
+                  </span>
+                </div>
+
+                <div className="relative z-10 mt-4 space-y-1">
+                  <p className="text-sm sm:text-base font-black tracking-tight text-white line-clamp-1">
+                    {(isAr ? manualForm.nameAr : manualForm.nameEn) ||
+                      (CATEGORY_OPTIONS.find((opt) => opt.value === manualForm.category)?.[
+                        isAr ? 'ar' : 'en'
+                      ] ??
+                        t.appName)}
+                  </p>
+                  <p className="font-mono text-base sm:text-lg font-black tracking-wider text-white/95">
+                    {manualForm.serial || manualForm.model || 'EG-XXXX-2026'}
+                  </p>
+                </div>
+
+                <div className="relative z-10 mt-4 flex items-center justify-between gap-2 border-t border-white/20 pt-3 text-[11px]">
+                  <div className="flex items-center gap-2 font-mono font-bold text-white/90">
+                    <span>{manualForm.purchaseDate || '—'}</span>
+                    <span>→</span>
+                    <span>{manualForm.expiryDate || '—'}</span>
+                  </div>
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                    {manualForm.warrantyYears ? `${manualForm.warrantyYears}Y` : '—'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Horizontal Scrollable Packsy Category Pill Chips */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {CATEGORY_OPTIONS.map((opt) => {
+                  const isActiveCat = manualForm.category === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleManualFieldChange('category', opt.value)}
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition-all border ${
+                        isActiveCat
+                          ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] border-transparent shadow-sm'
+                          : 'bg-[#F7F7F9] dark:bg-[#111113] text-slate-600 dark:text-slate-300 border-black/[0.06] dark:border-white/[0.08] hover:border-[#22C55E]/50'
+                      }`}
+                    >
+                      {isAr ? opt.ar : opt.en}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[10px] font-bold text-slate-400 block mb-1">
@@ -891,7 +1023,7 @@ export default function ScannerScreen({
                     value={manualForm.category}
                     onChange={(e) => handleManualFieldChange('category', e.target.value)}
                     data-testid="manual-category-select"
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className={MATTE_INPUT_CLS}
                   >
                     {CATEGORY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -910,7 +1042,7 @@ export default function ScannerScreen({
                     placeholder={isAr ? 'مثال: توشيبا / شارب / إل جي' : 'e.g. Toshiba / Sharp / LG'}
                     onChange={(e) => handleManualFieldChange('brand', e.target.value)}
                     data-testid="manual-brand-input"
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className={MATTE_INPUT_CLS}
                   />
                 </div>
               </div>
@@ -927,7 +1059,7 @@ export default function ScannerScreen({
                     handleManualFieldChange(isAr ? 'nameAr' : 'nameEn', e.target.value)
                   }
                   data-testid="manual-name-input"
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                  className={MATTE_INPUT_CLS}
                 />
               </div>
 
@@ -942,7 +1074,7 @@ export default function ScannerScreen({
                     placeholder={isAr ? 'مثال: TW-BK100GFE' : 'e.g. TW-BK100GFE'}
                     onChange={(e) => handleManualFieldChange('model', e.target.value)}
                     data-testid="manual-model-input"
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                    className={`${MATTE_INPUT_CLS} font-mono`}
                   />
                 </div>
                 <div>
@@ -955,7 +1087,7 @@ export default function ScannerScreen({
                     placeholder={isAr ? 'اكتب السيريال / الكود' : 'Enter warranty / serial code'}
                     onChange={(e) => handleManualFieldChange('serial', e.target.value)}
                     data-testid="manual-serial-input"
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                    className={`${MATTE_INPUT_CLS} font-mono`}
                   />
                 </div>
               </div>
@@ -970,7 +1102,7 @@ export default function ScannerScreen({
                     value={manualForm.retailerEn}
                     placeholder={isAr ? 'بي تك / العربي' : 'B.Tech / El Araby'}
                     onChange={(e) => handleManualFieldChange('retailerEn', e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className={MATTE_INPUT_CLS}
                   />
                 </div>
                 <div>
@@ -981,7 +1113,7 @@ export default function ScannerScreen({
                     type="date"
                     value={manualForm.purchaseDate}
                     onChange={(e) => handleManualFieldChange('purchaseDate', e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                    className={`${MATTE_INPUT_CLS} font-mono`}
                   />
                 </div>
                 <div>
@@ -993,7 +1125,7 @@ export default function ScannerScreen({
                     onChange={(e) =>
                       handleManualFieldChange('warrantyYears', Number(e.target.value))
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className={MATTE_INPUT_CLS}
                   >
                     <option value={0}>—</option>
                     <option value={1}>1</option>
@@ -1006,15 +1138,15 @@ export default function ScannerScreen({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1 text-[11px] border-t border-slate-200/70 dark:border-white/10">
-                <span className="text-slate-400">{t.vault.expires}</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center justify-between pt-2 text-[11px] border-t border-black/[0.06] dark:border-white/[0.08]">
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">{t.vault.expires}</span>
+                <span className="rounded-full bg-[#22C55E]/15 px-3 py-0.5 font-mono font-extrabold text-[#16A34A] dark:text-[#22C55E]">
                   {manualForm.expiryDate || '—'}
                 </span>
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5 text-xs">
+            <div className="space-y-3 text-xs">
               <div>
                 <label className="text-[10px] font-bold text-slate-400 block mb-1">
                   {t.scanner.chooseTargetDevice}
@@ -1022,7 +1154,7 @@ export default function ScannerScreen({
                 <select
                   value={targetDeviceId}
                   onChange={(e) => setTargetDeviceId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                  className={MATTE_INPUT_CLS}
                 >
                   {devices.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -1044,7 +1176,7 @@ export default function ScannerScreen({
                       e.target.value
                     )
                   }
-                  className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                  className={MATTE_INPUT_CLS}
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1058,7 +1190,7 @@ export default function ScannerScreen({
                     onChange={(e) =>
                       handleManualFieldChange(isAr ? 'partAr' : 'partEn', e.target.value)
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                    className={MATTE_INPUT_CLS}
                   />
                 </div>
                 <div>
@@ -1072,7 +1204,7 @@ export default function ScannerScreen({
                     onChange={(e) =>
                       handleManualFieldChange('detectedCostEgp', Number(e.target.value) || 0)
                     }
-                    className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white disabled:opacity-50"
+                    className={`${MATTE_INPUT_CLS} font-mono disabled:opacity-50`}
                   />
                 </div>
               </div>
@@ -1081,7 +1213,7 @@ export default function ScannerScreen({
                   type="checkbox"
                   checked={maintCovered}
                   onChange={(e) => setMaintCovered(e.target.checked)}
-                  className="h-4 w-4 accent-emerald-500 rounded"
+                  className="h-4 w-4 accent-[#22C55E] rounded"
                 />
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                   {t.scanner.coveredToggle}
@@ -1095,7 +1227,7 @@ export default function ScannerScreen({
             <button
               type="button"
               onClick={() => manualPhotosInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F9] dark:bg-[#111113] px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-white hover:border-[#22C55E]/50 transition-colors"
             >
               <ImageIcon className="h-3.5 w-3.5 text-emerald-500" />
               <span>{t.scanner.attachOptionalBtn}</span>
@@ -1129,7 +1261,7 @@ export default function ScannerScreen({
             type="button"
             onClick={handleSaveManual}
             data-testid="save-manual-btn"
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 px-4 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-500/20"
+            className="w-full flex items-center justify-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3.5 px-5 text-xs font-extrabold shadow-lg"
           >
             <Plus className="h-4 w-4" />
             <span>
@@ -1159,8 +1291,8 @@ export default function ScannerScreen({
               setDragOver(false);
               if (e.dataTransfer?.files?.length) handleFilesUpload(e.dataTransfer.files);
             }}
-            className={`relative h-64 md:h-80 w-full overflow-hidden rounded-3xl border bg-slate-950 shadow-xl transition-colors ${
-              dragOver ? 'border-emerald-400 ring-2 ring-emerald-400/50' : 'border-emerald-500/30'
+            className={`relative h-64 md:h-80 w-full overflow-hidden rounded-3xl border bg-[#111113] shadow-xl transition-colors ${
+              dragOver ? 'border-[#22C55E] ring-2 ring-[#22C55E]/40' : 'border-black/[0.08] dark:border-white/[0.08]'
             }`}
           >
             {/* Captured / Uploaded File Preview */}
@@ -1177,7 +1309,7 @@ export default function ScannerScreen({
               <div
                 className="absolute inset-0 opacity-20"
                 style={{
-                  backgroundImage: 'radial-gradient(#10b981 1px, transparent 1px)',
+                  backgroundImage: 'radial-gradient(#22C55E 1px, transparent 1px)',
                   backgroundSize: '18px 18px',
                 }}
               />
@@ -1185,10 +1317,10 @@ export default function ScannerScreen({
 
             {/* AR Corner Brackets */}
             <div className="absolute inset-4 pointer-events-none z-10">
-              <div className="absolute top-0 left-0 h-7 w-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-xl" />
-              <div className="absolute top-0 right-0 h-7 w-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-xl" />
-              <div className="absolute bottom-0 left-0 h-7 w-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl" />
-              <div className="absolute bottom-0 right-0 h-7 w-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl" />
+              <div className="absolute top-0 left-0 h-7 w-7 border-t-4 border-l-4 border-[#22C55E] rounded-tl-xl" />
+              <div className="absolute top-0 right-0 h-7 w-7 border-t-4 border-r-4 border-[#22C55E] rounded-tr-xl" />
+              <div className="absolute bottom-0 left-0 h-7 w-7 border-b-4 border-l-4 border-[#22C55E] rounded-bl-xl" />
+              <div className="absolute bottom-0 right-0 h-7 w-7 border-b-4 border-r-4 border-[#22C55E] rounded-br-xl" />
             </div>
 
             {/* Animated Scanning Laser Beam */}
@@ -1200,29 +1332,29 @@ export default function ScannerScreen({
                   repeat: Infinity,
                   ease: 'easeInOut',
                 }}
-                className="absolute left-6 right-6 z-10 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_16px_4px_rgba(16,185,129,0.7)] pointer-events-none"
+                className="absolute left-6 right-6 z-10 h-0.5 bg-gradient-to-r from-transparent via-[#22C55E] to-transparent shadow-[0_0_16px_4px_rgba(34,197,94,0.65)] pointer-events-none"
               />
             )}
 
             {/* Center Idle / Scanning Overlay */}
             {(scanning || !previewUrl) && (
-              <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center bg-slate-950/40">
+              <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center bg-[#0E0E10]/50">
                 {scanning ? (
                   <div className="space-y-3 w-full max-w-[230px]">
-                    <Sparkles className="mx-auto h-9 w-9 text-emerald-400 animate-pulse" />
-                    <p className="text-xs font-bold text-emerald-300">
+                    <Sparkles className="mx-auto h-9 w-9 text-[#22C55E] animate-pulse" />
+                    <p className="text-xs font-bold text-[#22C55E]">
                       {t.scanner.scanning} ({progress}%)
                     </p>
-                    <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <div
                         style={{ width: `${progress}%` }}
-                        className="h-full bg-emerald-400 transition-all duration-300"
+                        className="h-full bg-[#22C55E] transition-all duration-300"
                       />
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <ScanLine className="mx-auto h-10 w-10 text-emerald-400/85" />
+                    <ScanLine className="mx-auto h-10 w-10 text-[#22C55E]" />
                     <p className="text-xs font-medium text-slate-200 max-w-[260px]">
                       {mode === 'ocr' ? t.scanner.ocrHint : t.scanner.antiFakeHint}
                     </p>
@@ -1233,12 +1365,12 @@ export default function ScannerScreen({
           </div>
 
           {cameraError && (
-            <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs space-y-2 text-amber-700 dark:text-amber-300">
+            <div className="rounded-2xl border border-[#F5C84C]/35 bg-[#F5C84C]/10 p-3.5 text-xs space-y-2 text-amber-800 dark:text-[#F5C84C]">
               <p className="font-medium leading-relaxed">{cameraError}</p>
               <button
                 type="button"
                 onClick={() => nativeCameraInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C84C] px-3.5 py-1.5 text-[11px] font-extrabold text-[#111113]"
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>{isAr ? 'فتح كاميرا الجهاز مباشرة' : 'Use Native Device Camera'}</span>
@@ -1253,7 +1385,7 @@ export default function ScannerScreen({
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   onClick={() => (cameraActive ? stopCamera() : openCameraFlow())}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 px-3 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-500/20"
+                  className="flex items-center justify-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3 px-4 text-xs font-extrabold shadow-md"
                 >
                   <Camera className="h-4 w-4" />
                   <span>{cameraActive ? t.scanner.stopCamera : t.scanner.openCamera}</span>
@@ -1263,9 +1395,9 @@ export default function ScannerScreen({
                   whileTap={{ scale: 0.96 }}
                   disabled={scanning}
                   onClick={() => galleryInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900/80 py-3 px-3 text-xs font-bold text-slate-800 dark:text-white disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#19191C] py-3 px-4 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-50"
                 >
-                  <ImageIcon className="h-4 w-4 text-emerald-500" />
+                  <ImageIcon className="h-4 w-4 text-[#22C55E]" />
                   <span>{t.scanner.uploadGallery}</span>
                 </motion.button>
 
@@ -1273,9 +1405,9 @@ export default function ScannerScreen({
                   whileTap={{ scale: 0.96 }}
                   disabled={scanning}
                   onClick={() => docInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900/80 py-3 px-3 text-xs font-bold text-slate-800 dark:text-white disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#19191C] py-3 px-4 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-50"
                 >
-                  <FileUp className="h-4 w-4 text-amber-500" />
+                  <FileUp className="h-4 w-4 text-[#F5C84C]" />
                   <span>{t.scanner.uploadDoc}</span>
                 </motion.button>
               </div>
@@ -1284,7 +1416,7 @@ export default function ScannerScreen({
               {queuedPages.length > 0 && (
                 <div
                   data-testid="multipage-strip"
-                  className="rounded-2xl border border-emerald-500/25 bg-white/90 dark:bg-slate-900/75 p-3 space-y-2"
+                  className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-3.5 space-y-2.5 shadow-sm"
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-bold text-slate-700 dark:text-slate-200">
@@ -1319,8 +1451,8 @@ export default function ScannerScreen({
                       <div
                         key={idx}
                         onClick={() => setPreviewUrl(src)}
-                        className={`relative h-14 w-14 cursor-pointer rounded-xl overflow-hidden border-2 transition-all ${
-                          previewUrl === src ? 'border-emerald-500' : 'border-slate-200 dark:border-white/10'
+                        className={`relative h-14 w-14 cursor-pointer rounded-2xl overflow-hidden border-2 transition-all ${
+                          previewUrl === src ? 'border-[#22C55E]' : 'border-black/[0.08] dark:border-white/10'
                         }`}
                       >
                         <img src={src} alt={`page-${idx + 1}`} className="h-full w-full object-cover" />
@@ -1346,7 +1478,7 @@ export default function ScannerScreen({
                         disabled={scanning}
                         onClick={() => addPageInputRef.current?.click()}
                         data-testid="add-extra-page-btn"
-                        className="flex h-14 items-center gap-1 rounded-xl border border-dashed border-emerald-500/50 bg-emerald-500/5 px-3 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15"
+                        className="flex h-14 items-center gap-1 rounded-2xl border border-dashed border-[#22C55E]/50 bg-[#22C55E]/10 px-3.5 text-[11px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-[#22C55E]/15"
                       >
                         {t.scanner.addPageBtn}
                       </button>
@@ -1358,7 +1490,7 @@ export default function ScannerScreen({
               {/* Photo Clarity Tip Note */}
               <div
                 data-testid="photo-clarity-note"
-                className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 dark:bg-emerald-500/10 p-3 text-xs"
+                className="flex items-start gap-2.5 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-3.5 text-xs shadow-sm"
               >
                 <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
@@ -1372,7 +1504,7 @@ export default function ScannerScreen({
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 onClick={() => (cameraActive ? stopCamera() : openCameraFlow())}
-                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 px-3 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-500/20"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3 px-4 text-xs font-extrabold shadow-md"
               >
                 <Camera className="h-4 w-4" />
                 <span>{cameraActive ? t.scanner.stopCamera : t.scanner.openCamera}</span>
@@ -1381,9 +1513,9 @@ export default function ScannerScreen({
                 whileTap={{ scale: 0.96 }}
                 disabled={scanning}
                 onClick={() => qrGalleryInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900/80 py-3 px-3 text-xs font-bold text-slate-800 dark:text-white"
+                className="flex items-center justify-center gap-2 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#19191C] py-3 px-4 text-xs font-bold text-slate-900 dark:text-white"
               >
-                <ImageIcon className="h-4 w-4 text-emerald-500" />
+                <ImageIcon className="h-4 w-4 text-[#22C55E]" />
                 <span>{t.scanner.scanQrImage}</span>
               </motion.button>
             </div>
@@ -1397,15 +1529,15 @@ export default function ScannerScreen({
               {ocrError && (
                 <div
                   data-testid="ocr-error-banner"
-                  className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 space-y-2.5 text-rose-700 dark:text-rose-300"
+                  className="rounded-3xl border border-[#EE6352]/40 bg-[#EE6352]/10 dark:bg-[#19191C] p-4 space-y-3 text-[#EE6352]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2">
-                      <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-rose-500" />
+                      <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5 text-[#EE6352]" />
                       <div className="space-y-1">
                         <p className="text-xs font-extrabold">{ocrError}</p>
                         {!ocrResult && (
-                          <p className="text-[11px] leading-relaxed text-rose-600/90 dark:text-rose-200/90">
+                          <p className="text-[11px] leading-relaxed text-[#EE6352]/90 dark:text-rose-200/90">
                             {t.scanner.unreadableDesc}
                           </p>
                         )}
@@ -1428,14 +1560,14 @@ export default function ScannerScreen({
                       type="button"
                       onClick={switchToManual}
                       data-testid="error-manual-fallback-btn"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-[11px] font-extrabold text-slate-950"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-4 py-2 text-[11px] font-extrabold shadow-sm"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       <span>{t.scanner.manualFallbackBtn}</span>
                     </button>
                   )}
                   {!ocrResult && rawText && (
-                    <pre className="mt-2 max-h-28 overflow-y-auto rounded-xl bg-slate-950 p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap font-mono">
+                    <pre className="mt-2 max-h-28 overflow-y-auto rounded-2xl bg-[#111113] p-3 text-[10px] text-slate-300 whitespace-pre-wrap font-mono border border-white/[0.08]">
                       {rawText}
                     </pre>
                   )}
@@ -1444,12 +1576,12 @@ export default function ScannerScreen({
 
               {!ocrResult ? (
                 <div
-                  className={`rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/70 p-4 space-y-3 ${getTourBlockClass(
+                  className={`rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-4 sm:p-5 space-y-3.5 shadow-sm ${getTourBlockClass(
                     false,
                     isScanTour
                   )}`}
                 >
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-200 block">
+                  <label className="text-xs font-extrabold text-slate-900 dark:text-white block">
                     {t.scanner.chooseSample}
                   </label>
                   <div className="space-y-2">
@@ -1457,10 +1589,10 @@ export default function ScannerScreen({
                       <button
                         key={preset.id}
                         onClick={() => setSelectedPresetId(preset.id)}
-                        className={`w-full text-start rounded-xl border p-3 text-xs font-semibold transition-all ${
+                        className={`w-full text-start rounded-2xl border p-3.5 text-xs font-bold transition-all ${
                           selectedPresetId === preset.id
-                            ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                            : 'border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'
+                            ? 'border-[#22C55E] bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E]'
+                            : 'border-black/[0.06] dark:border-white/[0.08] bg-[#F7F7F9] dark:bg-[#111113] text-slate-700 dark:text-slate-300 hover:border-[#22C55E]/40'
                         }`}
                       >
                         {isAr ? preset.labelAr : preset.labelEn}
@@ -1471,7 +1603,7 @@ export default function ScannerScreen({
                     whileTap={{ scale: 0.96 }}
                     disabled={scanning}
                     onClick={handleRunDemoOcr}
-                    className="w-full rounded-xl bg-slate-900 dark:bg-white/10 py-3 text-xs font-extrabold text-white hover:bg-slate-800 disabled:opacity-60"
+                    className="w-full rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3.5 text-xs font-extrabold shadow-md disabled:opacity-60"
                   >
                     {t.scanner.startScan}
                   </motion.button>
@@ -1483,23 +1615,23 @@ export default function ScannerScreen({
                     id="tour-scan-extracted"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`scroll-mt-20 rounded-2xl border bg-emerald-500/10 p-4 space-y-3 transition-all ${
+                    className={`scroll-mt-20 rounded-3xl border bg-white dark:bg-[#19191C] p-4 sm:p-5 space-y-3.5 shadow-sm transition-all ${
                       tourStepId === 'scan-demo-preview'
                         ? getTourBlockClass(true, true, true)
-                        : 'border-emerald-500/40'
+                        : 'border-[#22C55E]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-300">
+                      <div className="flex items-center gap-2 text-[#16A34A] dark:text-[#22C55E]">
                         <CheckCircle2 className="h-5 w-5 shrink-0" />
                         <h3 className="text-sm font-extrabold">{t.scanner.extractedTitle}</h3>
                       </div>
                       {ocrSource && (
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold ${
                             ocrSource === 'gemini'
-                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                              : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#22C55E]/15 text-[#16A34A] dark:text-[#22C55E] border border-[#22C55E]/30'
+                              : 'bg-[#F7F7F9] dark:bg-[#111113] text-slate-600 dark:text-slate-300 border border-black/[0.06] dark:border-white/[0.08]'
                           }`}
                         >
                           <Sparkles className="h-3 w-3 shrink-0" />
@@ -1512,26 +1644,18 @@ export default function ScannerScreen({
 
                     {/* Save Destination Toggle: New Appliance vs Maintenance Receipt */}
                     {devices.length > 0 && (
-                      <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white/80 dark:bg-slate-950/60 p-1">
+                      <div className={SAVE_TARGET_CAPSULE_CLS}>
                         <button
                           type="button"
                           onClick={() => setSaveTarget('new')}
-                          className={`rounded-lg py-2 px-2 text-[11px] font-bold transition-all ${
-                            saveTarget === 'new'
-                              ? 'bg-emerald-500 text-slate-950'
-                              : 'text-slate-600 dark:text-slate-300'
-                          }`}
+                          className={getSaveTargetBtnClass(saveTarget === 'new')}
                         >
                           {t.scanner.saveTargetNew}
                         </button>
                         <button
                           type="button"
                           onClick={() => setSaveTarget('maintenance')}
-                          className={`rounded-lg py-2 px-2 text-[11px] font-bold transition-all ${
-                            saveTarget === 'maintenance'
-                              ? 'bg-amber-500 text-slate-950'
-                              : 'text-slate-600 dark:text-slate-300'
-                          }`}
+                          className={getSaveTargetBtnClass(saveTarget === 'maintenance', true)}
                         >
                           {t.scanner.saveTargetMaint}
                         </button>
@@ -1540,7 +1664,7 @@ export default function ScannerScreen({
 
                     {saveTarget === 'new' ? (
                       /* Editable Extracted Fields for New Appliance */
-                      <div className="rounded-xl bg-white/95 dark:bg-slate-900/90 p-3.5 text-xs space-y-2.5">
+                      <div className="rounded-2xl bg-[#F7F7F9]/60 dark:bg-[#141416] border border-black/[0.05] dark:border-white/[0.06] p-3.5 text-xs space-y-2.5">
                       <div>
                         <label className="text-[10px] font-bold text-slate-400 block mb-1">
                           {t.scanner.fieldName}
@@ -1551,7 +1675,7 @@ export default function ScannerScreen({
                           onChange={(e) =>
                             handleFieldChange(isAr ? 'nameAr' : 'nameEn', e.target.value)
                           }
-                          className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                          className={MATTE_INPUT_CLS}
                         />
                       </div>
 
@@ -1564,7 +1688,7 @@ export default function ScannerScreen({
                             type="text"
                             value={ocrResult.brand}
                             onChange={(e) => handleFieldChange('brand', e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                            className={MATTE_INPUT_CLS}
                           />
                         </div>
                         <div>
@@ -1575,7 +1699,7 @@ export default function ScannerScreen({
                             type="text"
                             value={ocrResult.model}
                             onChange={(e) => handleFieldChange('model', e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                            className={`${MATTE_INPUT_CLS} font-mono`}
                           />
                         </div>
                       </div>
@@ -1588,7 +1712,7 @@ export default function ScannerScreen({
                           type="text"
                           value={ocrResult.serial}
                           onChange={(e) => handleFieldChange('serial', e.target.value)}
-                          className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                          className={`${MATTE_INPUT_CLS} font-mono`}
                         />
                       </div>
 
@@ -1603,7 +1727,7 @@ export default function ScannerScreen({
                             onChange={(e) =>
                               handleFieldChange('purchaseDate', e.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white"
+                            className={`${MATTE_INPUT_CLS} font-mono`}
                           />
                         </div>
                         <div>
@@ -1615,7 +1739,7 @@ export default function ScannerScreen({
                             onChange={(e) =>
                               handleFieldChange('warrantyYears', Number(e.target.value))
                             }
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                            className={MATTE_INPUT_CLS}
                           >
                             <option value={0}>—</option>
                             <option value={1}>1</option>
@@ -1626,16 +1750,16 @@ export default function ScannerScreen({
                         </div>
                       </div>
 
-                      <div className="flex justify-between pt-1 text-[11px] border-t border-slate-200/70 dark:border-white/10">
-                        <span className="text-slate-400">{t.vault.expires}</span>
-                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      <div className="flex justify-between pt-2 text-[11px] border-t border-black/[0.06] dark:border-white/[0.08]">
+                        <span className="text-slate-500 dark:text-slate-400 font-semibold">{t.vault.expires}</span>
+                        <span className="rounded-full bg-[#22C55E]/15 px-3 py-0.5 font-mono font-extrabold text-[#16A34A] dark:text-[#22C55E]">
                           {ocrResult.expiryDate || '—'}
                         </span>
                       </div>
                     </div>
                     ) : (
                       /* Maintenance Receipt Form for Existing Device */
-                      <div className="rounded-xl bg-white/95 dark:bg-slate-900/90 p-3.5 text-xs space-y-2.5">
+                      <div className="rounded-2xl bg-[#F7F7F9]/60 dark:bg-[#141416] border border-black/[0.05] dark:border-white/[0.06] p-3.5 text-xs space-y-2.5">
                         <div>
                           <label className="text-[10px] font-bold text-slate-400 block mb-1">
                             {t.scanner.chooseTargetDevice}
@@ -1643,7 +1767,7 @@ export default function ScannerScreen({
                           <select
                             value={targetDeviceId}
                             onChange={(e) => setTargetDeviceId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                            className={MATTE_INPUT_CLS}
                           >
                             {devices.map((d) => (
                               <option key={d.id} value={d.id}>
@@ -1666,7 +1790,7 @@ export default function ScannerScreen({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                            className={MATTE_INPUT_CLS}
                           />
                         </div>
 
@@ -1681,7 +1805,7 @@ export default function ScannerScreen({
                               onChange={(e) =>
                                 handleFieldChange(isAr ? 'partAr' : 'partEn', e.target.value)
                               }
-                              className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-bold text-slate-900 dark:text-white"
+                              className={MATTE_INPUT_CLS}
                             />
                           </div>
                           <div>
@@ -1695,7 +1819,7 @@ export default function ScannerScreen({
                               onChange={(e) =>
                                 handleFieldChange('detectedCostEgp', Number(e.target.value) || 0)
                               }
-                              className="w-full rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono font-bold text-slate-900 dark:text-white disabled:opacity-50"
+                              className={`${MATTE_INPUT_CLS} font-mono disabled:opacity-50`}
                             />
                           </div>
                         </div>
@@ -1705,7 +1829,7 @@ export default function ScannerScreen({
                             type="checkbox"
                             checked={maintCovered}
                             onChange={(e) => setMaintCovered(e.target.checked)}
-                            className="h-4 w-4 accent-emerald-500 rounded"
+                            className="h-4 w-4 accent-[#22C55E] rounded"
                           />
                           <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                             {t.scanner.coveredToggle}
@@ -1718,7 +1842,7 @@ export default function ScannerScreen({
                       <div>
                         <button
                           onClick={() => setShowRawText((s) => !s)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#16A34A] dark:text-[#22C55E]"
                         >
                           {showRawText ? (
                             <ChevronUp className="h-3.5 w-3.5" />
@@ -1728,7 +1852,7 @@ export default function ScannerScreen({
                           <span>{t.scanner.rawTextToggle}</span>
                         </button>
                         {showRawText && (
-                          <pre className="mt-1.5 max-h-28 overflow-y-auto rounded-xl bg-slate-950 p-2.5 text-[10px] text-slate-300 whitespace-pre-wrap font-mono">
+                          <pre className="mt-1.5 max-h-28 overflow-y-auto rounded-2xl bg-[#111113] p-3 text-[10px] text-slate-300 whitespace-pre-wrap font-mono border border-white/[0.08]">
                             {rawText}
                           </pre>
                         )}
@@ -1739,7 +1863,7 @@ export default function ScannerScreen({
                       <motion.button
                         whileTap={{ scale: 0.96 }}
                         onClick={handleSaveDevice}
-                        className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-3 px-2.5 text-[11px] sm:text-xs font-extrabold text-slate-950 leading-tight text-center"
+                        className="flex items-center justify-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3 px-3 text-[11px] sm:text-xs font-extrabold leading-tight text-center shadow-md"
                       >
                         <Plus className="h-4 w-4 shrink-0" />
                         <span>
@@ -1759,7 +1883,7 @@ export default function ScannerScreen({
                           setRawText('');
                           setShowRawText(false);
                         }}
-                        className="flex items-center justify-center gap-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 py-3 text-xs font-bold text-slate-700 dark:text-slate-200"
+                        className="flex items-center justify-center gap-1.5 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-[#F7F7F9] dark:bg-[#111113] py-3 text-xs font-bold text-slate-800 dark:text-white"
                       >
                         <RefreshCw className="h-4 w-4" />
                         {t.scanner.scanAgain}
@@ -1783,7 +1907,7 @@ export default function ScannerScreen({
                       payload: 'DAMANTY:EG-GEN-2026-441',
                     })
                   }
-                  className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 py-3 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+                  className="rounded-full border border-[#22C55E]/35 bg-[#22C55E]/15 py-3 px-4 text-xs font-extrabold text-[#16A34A] dark:text-[#22C55E]"
                 >
                   {t.scanner.testGenuine}
                 </motion.button>
@@ -1796,7 +1920,7 @@ export default function ScannerScreen({
                       payload: 'UNVERIFIED-PART-9921',
                     })
                   }
-                  className="rounded-xl border border-rose-500/35 bg-rose-500/10 py-3 px-3 text-xs font-bold text-rose-600 dark:text-rose-300"
+                  className="rounded-full border border-[#EE6352]/35 bg-[#EE6352]/15 py-3 px-4 text-xs font-extrabold text-[#EE6352]"
                 >
                   {t.scanner.testCounterfeit}
                 </motion.button>
@@ -1807,9 +1931,9 @@ export default function ScannerScreen({
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2"
+                    className="rounded-3xl border border-[#22C55E]/35 bg-[#22C55E]/10 dark:bg-[#19191C] p-4 sm:p-5 space-y-2 shadow-sm"
                   >
-                    <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-300">
+                    <div className="flex items-center gap-2 text-[#16A34A] dark:text-[#22C55E]">
                       <ShieldCheck className="h-6 w-6" />
                       <h3 className="text-sm font-extrabold">{t.scanner.genuineTitle}</h3>
                     </div>
@@ -1817,7 +1941,7 @@ export default function ScannerScreen({
                       {t.scanner.genuineDesc}
                     </p>
                     {antiFakeResult.payload && (
-                      <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 break-all">
+                      <p className="text-[11px] font-mono text-[#16A34A] dark:text-[#22C55E] break-all">
                         {t.scanner.qrScannedLabel} {antiFakeResult.payload}
                       </p>
                     )}
@@ -1828,9 +1952,9 @@ export default function ScannerScreen({
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 space-y-3"
+                    className="rounded-3xl border border-[#EE6352]/40 bg-[#EE6352]/10 dark:bg-[#19191C] p-4 sm:p-5 space-y-3 shadow-sm"
                   >
-                    <div className="flex items-center gap-2 text-rose-600 dark:text-rose-300">
+                    <div className="flex items-center gap-2 text-[#EE6352]">
                       <ShieldAlert className="h-6 w-6" />
                       <h3 className="text-sm font-extrabold">{t.scanner.counterfeitTitle}</h3>
                     </div>
@@ -1838,7 +1962,7 @@ export default function ScannerScreen({
                       {t.scanner.counterfeitDesc}
                     </p>
                     {antiFakeResult.payload && (
-                      <p className="text-[11px] font-mono text-rose-600 dark:text-rose-300 break-all">
+                      <p className="text-[11px] font-mono text-[#EE6352] break-all">
                         {t.scanner.qrScannedLabel} {antiFakeResult.payload}
                       </p>
                     )}
@@ -1851,7 +1975,7 @@ export default function ScannerScreen({
                         });
                         setReported(true);
                       }}
-                      className="w-full rounded-xl bg-rose-500 py-2.5 text-xs font-bold text-white"
+                      className="w-full rounded-full bg-[#EE6352] py-3 text-xs font-extrabold text-white shadow-md"
                     >
                       {reported ? t.scanner.reported : t.scanner.reportFraud}
                     </motion.button>
@@ -1862,7 +1986,7 @@ export default function ScannerScreen({
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs font-semibold text-amber-700 dark:text-amber-300"
+                    className="rounded-3xl border border-[#F5C84C]/40 bg-[#F5C84C]/10 dark:bg-[#19191C] p-4 text-xs font-semibold text-amber-800 dark:text-[#F5C84C]"
                   >
                     {t.scanner.noQrFound}
                   </motion.div>
@@ -1889,9 +2013,9 @@ export default function ScannerScreen({
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-3xl border border-emerald-500/35 bg-white dark:bg-[#0b1120] p-6 shadow-2xl text-center space-y-4"
+              className="w-full max-w-sm rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-6 shadow-2xl text-center space-y-4"
             >
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#22C55E]/15 text-[#22C55E]">
                 <Camera className="h-7 w-7" />
               </div>
               <div className="space-y-1.5">
@@ -1909,14 +2033,14 @@ export default function ScannerScreen({
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={handleAcceptCameraPermission}
-                  className="w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 py-3 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/25"
+                  className="w-full rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3.5 text-xs font-extrabold shadow-lg"
                 >
                   {isAr ? 'موافق — فتح الكاميرا' : 'Accept & Open Camera'}
                 </motion.button>
                 <button
                   type="button"
                   onClick={() => setCameraPromptOpen(false)}
-                  className="w-full rounded-xl border border-slate-200 dark:border-white/15 py-2.5 text-[11px] font-bold text-slate-500 dark:text-slate-400"
+                  className="w-full rounded-full border border-black/[0.08] dark:border-white/[0.1] py-2.5 text-[11px] font-bold text-slate-600 dark:text-slate-300"
                 >
                   {isAr ? 'إلغاء' : 'Cancel'}
                 </button>

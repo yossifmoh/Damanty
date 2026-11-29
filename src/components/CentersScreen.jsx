@@ -52,48 +52,50 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
         </p>
       </div>
 
-      {/* Anti-Scam Warning Banner */}
+      {/* Anti-Scam Warning Banner (Packsy Coral Alert Card) */}
       <div
-        className={`rounded-2xl border border-rose-500/35 bg-rose-500/10 p-3.5 flex items-start gap-3 ${getTourBlockClass(
+        className={`rounded-3xl border border-[#EE6352]/30 bg-[#EE6352]/10 p-4 flex items-start gap-3 ${getTourBlockClass(
           true,
           isCentersTour,
           true
         )}`}
       >
-        <ShieldAlert className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EE6352] text-white">
+          <ShieldAlert className="h-4 w-4" />
+        </div>
         <div>
-          <h3 className="text-xs font-extrabold text-rose-600 dark:text-rose-300">
+          <h3 className="text-xs font-extrabold text-[#EE6352]">
             {t.centers.scamBannerTitle}
           </h3>
-          <p className="text-[11px] text-slate-700 dark:text-slate-300 mt-0.5">
+          <p className="text-[11px] text-slate-700 dark:text-[#D4D4D8] mt-0.5 leading-relaxed">
             {t.centers.scamBannerDesc}
           </p>
         </div>
       </div>
 
-      {/* Search Bar */}
+      {/* Packsy Search Pill */}
       <div className={`relative ${getTourBlockClass(false, isCentersTour)}`}>
-        <Search className="absolute top-3 start-3.5 h-4 w-4 text-slate-400" />
+        <Search className="absolute top-3.5 start-4 h-4 w-4 text-slate-400" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.centers.searchPlaceholder}
-          className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/75 ps-10 pe-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+          className="w-full rounded-full border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#19191C] ps-10 pe-4 py-3 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#7C7C85] focus:border-[#22C55E] focus:outline-none"
         />
       </div>
 
-      {/* City & Brand Filters */}
+      {/* City & Brand Filter Chips (Packsy White Active Pill) */}
       <div className={`space-y-2 ${getTourBlockClass(false, isCentersTour)}`}>
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
           {cities.map((c) => (
             <button
               key={c.key}
               onClick={() => setCityFilter(c.key)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-all ${
                 cityFilter === c.key
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#111113] text-white dark:bg-white dark:text-[#111113] shadow-sm'
+                  : 'bg-white dark:bg-[#1C1C20] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-[#9898A0]'
               }`}
             >
               {c.label}
@@ -105,10 +107,10 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
             <button
               key={b.key}
               onClick={() => setBrandFilter(b.key)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition-all ${
                 brandFilter === b.key
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950'
-                  : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#22C55E] text-[#111113]'
+                  : 'bg-white dark:bg-[#1C1C20] border border-black/[0.06] dark:border-white/[0.08] text-slate-600 dark:text-[#9898A0]'
               }`}
             >
               {b.label}
@@ -119,8 +121,8 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
 
       {/* Service Center Cards */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-white/15 bg-white/70 dark:bg-slate-900/50 p-8 text-center space-y-3">
-          <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+        <div className="rounded-3xl border border-dashed border-slate-300 dark:border-[#323238] bg-white dark:bg-[#19191C] p-8 text-center space-y-3">
+          <p className="text-xs font-bold text-slate-600 dark:text-[#D4D4D8]">
             {t.centers.noResults}
           </p>
           <button
@@ -130,7 +132,7 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
               setCityFilter('ALL');
               setBrandFilter('ALL');
             }}
-            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950"
+            className="rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-5 py-2 text-xs font-extrabold"
           >
             {t.centers.resetFilters}
           </button>
@@ -148,24 +150,24 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
             key={center.id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/75 backdrop-blur-xl p-4 space-y-2.5 shadow-sm"
+            className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-4 space-y-2.5 shadow-sm"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#22C55E]/15 px-2.5 py-0.5 text-[10px] font-extrabold text-[#15803D] dark:text-[#22C55E]">
                     <BadgeCheck className="h-3 w-3" />
                     {t.centers.verifiedBadge}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-amber-500">
-                    <Star className="h-3 w-3 fill-amber-500" />
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#F5C84C]">
+                    <Star className="h-3 w-3 fill-[#F5C84C]" />
                     {center.rating}
                   </span>
                 </div>
                 <h3 className="mt-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
                   {isAr ? center.nameAr : center.nameEn}
                 </h3>
-                <p className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <p className="text-[11px] font-bold text-[#15803D] dark:text-[#22C55E]">
                   {center.brand}
                 </p>
               </div>
@@ -173,14 +175,14 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
               <motion.a
                 whileTap={{ scale: 0.95 }}
                 href={`tel:${center.hotline}`}
-                className="shrink-0 flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-500/20"
+                className="shrink-0 flex items-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-3.5 py-2 text-xs font-extrabold shadow-sm"
               >
-                <PhoneCall className="h-3.5 w-3.5" />
+                <PhoneCall className="h-3.5 w-3.5 text-[#22C55E]" />
                 <span className="font-mono">{center.hotline}</span>
               </motion.a>
             </div>
 
-            <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+            <div className="space-y-1 text-[11px] text-slate-600 dark:text-[#A1A1AA]">
               <div className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <span>{isAr ? center.addressAr : center.addressEn}</span>
@@ -191,7 +193,7 @@ export default function CentersScreen({ lang, t, tourStepId = null }) {
               </div>
             </div>
 
-            <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+            <div className="rounded-2xl bg-[#F5C84C]/15 border border-[#F5C84C]/30 px-3 py-2 text-[10px] font-semibold text-amber-800 dark:text-[#F5C84C]">
               {isAr ? center.fakeAdWarningAr : center.fakeAdWarningEn}
             </div>
           </motion.div>

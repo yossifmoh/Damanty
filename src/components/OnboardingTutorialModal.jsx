@@ -102,12 +102,12 @@ export default function OnboardingTutorialModal({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.96 }}
           transition={{ duration: 0.22 }}
-          className="pointer-events-auto w-full max-w-md md:max-w-[390px] overflow-hidden rounded-3xl border border-emerald-500/35 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
+          className="pointer-events-auto w-full max-w-md md:max-w-[390px] overflow-hidden rounded-3xl border border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#19191C]/95 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
         >
           {/* Animated Live Step Progress Bar */}
-          <div className="h-1 w-full bg-slate-200 dark:bg-slate-800">
+          <div className="h-1 w-full bg-slate-200 dark:bg-[#26262A]">
             <motion.div
-              className="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500"
+              className="h-full bg-[#22C55E]"
               initial={false}
               animate={{ width: `${progressPct}%` }}
               transition={{ duration: 0.25 }}
@@ -170,10 +170,10 @@ export default function OnboardingTutorialModal({
                   aria-label={s.badge}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === safeIndex
-                      ? 'w-5 bg-emerald-500'
+                      ? 'w-5 bg-[#22C55E]'
                       : idx < safeIndex
-                      ? 'w-2 bg-emerald-500/45'
-                      : 'w-1.5 bg-slate-300 dark:bg-slate-700'
+                      ? 'w-2 bg-[#22C55E]/45'
+                      : 'w-1.5 bg-slate-300 dark:bg-[#323238]'
                   }`}
                 />
               ))}
@@ -185,7 +185,7 @@ export default function OnboardingTutorialModal({
                 <button
                   type="button"
                   onClick={onGoToSignIn}
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 py-2.5 px-3 text-xs font-black text-slate-950 shadow-lg shadow-emerald-500/25"
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-2.5 px-4 text-xs font-black shadow-lg"
                 >
                   <UserCheck className="h-3.5 w-3.5 shrink-0" />
                   <span>{t.tutorial.ctaSignIn}</span>
@@ -194,7 +194,7 @@ export default function OnboardingTutorialModal({
                   <button
                     type="button"
                     onClick={() => goToIndex(safeIndex - 1)}
-                    className="rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800/70 py-2.5 px-3 text-xs font-bold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1"
+                    className="rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-slate-50 dark:bg-[#232327] py-2.5 px-3 text-xs font-bold text-slate-600 dark:text-slate-300 inline-flex items-center gap-1"
                   >
                     <PrevIcon className="h-3.5 w-3.5" />
                     <span>{t.tutorial.prevBtn}</span>
@@ -202,7 +202,7 @@ export default function OnboardingTutorialModal({
                   <button
                     type="button"
                     onClick={() => onCloseDemo?.('vault')}
-                    className="flex-1 sm:flex-initial rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800/70 py-2.5 px-3 text-xs font-extrabold text-slate-700 dark:text-slate-200"
+                    className="flex-1 sm:flex-initial rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-slate-50 dark:bg-[#232327] py-2.5 px-3.5 text-xs font-extrabold text-slate-700 dark:text-slate-200"
                   >
                     {t.tutorial.ctaExploreDemo}
                   </button>
@@ -214,7 +214,7 @@ export default function OnboardingTutorialModal({
                   <button
                     type="button"
                     onClick={() => onCloseDemo?.()}
-                    className="rounded-xl px-3 py-2 text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    className="rounded-full px-3 py-2 text-xs font-bold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                   >
                     {t.tutorial.skipDemo}
                   </button>
@@ -222,7 +222,7 @@ export default function OnboardingTutorialModal({
                   <button
                     type="button"
                     onClick={() => goToIndex(safeIndex - 1)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-xs font-bold text-slate-600 dark:text-slate-200"
+                    className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] dark:border-white/[0.12] bg-slate-50 dark:bg-[#232327] px-3.5 py-2 text-xs font-bold text-slate-600 dark:text-slate-200"
                   >
                     <PrevIcon className="h-3.5 w-3.5" />
                     <span>{t.tutorial.prevBtn}</span>
@@ -234,7 +234,7 @@ export default function OnboardingTutorialModal({
                   onClick={() =>
                     isLast ? onCloseDemo?.('vault') : goToIndex(safeIndex + 1)
                   }
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-2 text-xs font-black text-slate-950 shadow-md shadow-emerald-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-5 py-2 text-xs font-black shadow-md"
                 >
                   <span>{isLast ? t.tutorial.finishBtn : t.tutorial.nextBtn}</span>
                   {!isLast && <NextIcon className="h-3.5 w-3.5" />}

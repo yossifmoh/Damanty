@@ -313,22 +313,22 @@ export default function DiagnosticsScreen({
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-dashed border-amber-500/40 bg-white/85 dark:bg-slate-900/75 p-7 text-center space-y-3.5 shadow-sm"
+          className="rounded-3xl border border-dashed border-[#F5C84C]/50 bg-white dark:bg-[#19191C] p-7 text-center space-y-3.5 shadow-sm"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F5C84C]/20 text-[#B45309] dark:text-[#F5C84C]">
             <Lock className="h-7 w-7" />
           </div>
           <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
             {t.diagnostics.lockedTitle}
           </h3>
-          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-[#8E8E95] max-w-sm mx-auto">
             {t.diagnostics.lockedDesc}
           </p>
           {onNavigateScan && (
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={onNavigateScan}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25"
+              className="inline-flex items-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-5 py-3 text-xs font-extrabold shadow-md"
             >
               <Plus className="h-4 w-4" />
               <span>{t.diagnostics.lockedCtaScan}</span>
@@ -337,26 +337,26 @@ export default function DiagnosticsScreen({
         </motion.div>
       ) : (
         <>
-          {/* AI Electrical Appliances & Vault Product Assistant */}
+          {/* Smart Troubleshooting Query Card */}
           <form
             onSubmit={handleAskAssistant}
-            className={`rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-900/80 p-4 space-y-3 shadow-sm ${getTourBlockClass(
+            className={`rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-4 space-y-3 shadow-sm ${getTourBlockClass(
               false,
               isDiagTour
             )}`}
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#15803D] dark:text-[#22C55E]">
                 <Bot className="h-4 w-4 shrink-0" />
                 <span>{t.diagnostics.botTitle}</span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#22C55E]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#15803D] dark:text-[#22C55E] shrink-0">
                 <ShieldCheck className="h-3 w-3" />
                 {safeDevices.length} {isAr ? 'في خزنتك' : 'in Vault'}
               </span>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#8E8E95]">
               {t.diagnostics.universalHint}
             </p>
 
@@ -366,18 +366,18 @@ export default function DiagnosticsScreen({
                 value={symptomInput}
                 onChange={(e) => setSymptomInput(e.target.value)}
                 placeholder={t.diagnostics.askPlaceholder}
-                className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                className="flex-1 rounded-full border border-black/[0.08] dark:border-white/[0.1] bg-slate-50 dark:bg-[#111113] px-4 py-2.5 text-xs font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-[#7C7C85] focus:border-[#22C55E] focus:outline-none"
               />
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 type="submit"
                 disabled={aiLoading}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md shadow-emerald-500/20 shrink-0 disabled:opacity-65"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-5 py-2.5 text-xs font-extrabold shadow-sm shrink-0 disabled:opacity-65"
               >
                 {aiLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="h-3.5 w-3.5 text-[#22C55E]" />
                 )}
                 <span>{t.diagnostics.askBtn}</span>
               </motion.button>
@@ -394,7 +394,7 @@ export default function DiagnosticsScreen({
                       setSymptomInput(sym);
                       runDiagnosisQuery(sym);
                     }}
-                    className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[10px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-emerald-500/15 hover:text-emerald-600 transition-colors disabled:opacity-55"
+                    className="rounded-full bg-slate-100 dark:bg-[#232327] px-3 py-1.5 text-[10px] font-bold text-slate-700 dark:text-[#D4D4D8] hover:bg-[#22C55E]/15 hover:text-[#22C55E] transition-colors disabled:opacity-55"
                   >
                     {sym}
                   </button>
@@ -408,22 +408,22 @@ export default function DiagnosticsScreen({
             <div
               ref={diagResultRef}
               id="tour-diag-result"
-              className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 text-center space-y-3"
+              className="rounded-3xl border border-[#F5C84C]/35 bg-white dark:bg-[#19191C] p-5 text-center space-y-3"
             >
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/20 text-amber-500">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F5C84C]/20 text-[#B45309] dark:text-[#F5C84C]">
                 <Lock className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                 {t.diagnostics.unregisteredNoticeTitle}
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 dark:text-[#8E8E95] max-w-md mx-auto">
                 {t.diagnostics.unregisteredNoticeDesc}
               </p>
               {onNavigateScan && (
                 <button
                   type="button"
                   onClick={onNavigateScan}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-md"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] px-5 py-2.5 text-xs font-extrabold shadow-md"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>{t.diagnostics.addDeviceCtaScan}</span>
@@ -434,10 +434,10 @@ export default function DiagnosticsScreen({
             <div
               ref={diagResultRef}
               id="tour-diag-result"
-              className="rounded-2xl border border-emerald-500/35 bg-white dark:bg-slate-900/75 p-6 text-center space-y-2.5"
+              className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#19191C] p-6 text-center space-y-2.5"
             >
-              <Loader2 className="mx-auto h-7 w-7 text-emerald-500 animate-spin" />
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+              <Loader2 className="mx-auto h-7 w-7 text-[#22C55E] animate-spin" />
+              <p className="text-xs font-bold text-slate-700 dark:text-[#E4E4E7]">
                 {t.diagnostics.aiLoadingText}
               </p>
             </div>
@@ -445,20 +445,20 @@ export default function DiagnosticsScreen({
             <div
               ref={diagResultRef}
               id="tour-diag-result"
-              className={`scroll-mt-20 rounded-2xl border bg-white dark:bg-slate-900/75 backdrop-blur-xl p-4 space-y-3 shadow-sm transition-all ${
+              className={`scroll-mt-20 rounded-3xl border bg-white dark:bg-[#19191C] p-4 space-y-3 shadow-sm transition-all ${
                 isDiagTour
                   ? getTourBlockClass(true, true, true)
-                  : 'border-slate-200 dark:border-white/10'
+                  : 'border-black/[0.06] dark:border-white/[0.08]'
               }`}
             >
               {/* Source + Linked Vault Device Badges */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {useAiPayload && (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-extrabold ${
                       aiResult.source === 'gemini'
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#22C55E]/15 text-[#15803D] dark:text-[#22C55E]'
+                        : 'bg-slate-200/80 dark:bg-[#232327] text-slate-600 dark:text-[#D4D4D8]'
                     }`}
                   >
                     <Sparkles className="h-3 w-3 shrink-0" />
@@ -468,8 +468,8 @@ export default function DiagnosticsScreen({
                   </span>
                 )}
                 {activeDevice && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                    <ShieldCheck className="h-3 w-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-[#232327] px-3 py-1 text-[10px] font-bold text-slate-700 dark:text-[#E4E4E7]">
+                    <ShieldCheck className="h-3 w-3 shrink-0 text-[#22C55E]" />
                     {isAr
                       ? `مرتبط بجهازك المسجل: ${activeDevice.nameAr}`
                       : `Linked to your Vault: ${activeDevice.nameEn}`}
@@ -478,36 +478,36 @@ export default function DiagnosticsScreen({
               </div>
 
               {useAiPayload && aiResult.statusHint && (
-                <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                <p className="rounded-2xl border border-[#F5C84C]/30 bg-[#F5C84C]/15 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:text-[#F5C84C]">
                   {aiResult.statusHint}
                 </p>
               )}
 
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#22C55E]/15 text-[#22C55E]">
                     <Cpu className="h-5 w-5" />
                   </div>
                   <div>
                     <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                       {displayTitle}
                     </h3>
-                    <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] leading-relaxed text-slate-500 dark:text-[#8E8E95]">
                       {displayReply}
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+                <span className="shrink-0 rounded-full bg-[#F5C84C] px-2.5 py-1 text-[10px] font-extrabold text-[#111113]">
                   {t.diagnostics.saveBadge} {localGuide.savedEgp || 500} {t.diagnostics.egp}
                 </span>
               </div>
 
               {/* Checklist Progress */}
               <div className="flex items-center justify-between text-[11px] pt-1">
-                <span className="font-bold text-slate-600 dark:text-slate-300">
+                <span className="font-bold text-slate-600 dark:text-[#A1A1AA]">
                   {t.diagnostics.stepsTitle}
                 </span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                <span className="font-mono text-[#15803D] dark:text-[#22C55E] font-bold">
                   {t.diagnostics.completedOf} {completedCount} {t.diagnostics.from}{' '}
                   {steps.length}
                 </span>
@@ -521,22 +521,22 @@ export default function DiagnosticsScreen({
                       key={step.id}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => toggleStep(step.id)}
-                      className={`w-full flex items-start gap-2.5 rounded-xl border p-3 text-start transition-all ${
+                      className={`w-full flex items-start gap-2.5 rounded-2xl border p-3 text-start transition-all ${
                         done
-                          ? 'border-emerald-500/40 bg-emerald-500/10'
-                          : 'border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-slate-950/40'
+                          ? 'border-[#22C55E]/40 bg-[#22C55E]/10'
+                          : 'border-black/[0.06] dark:border-white/[0.08] bg-slate-50 dark:bg-[#121215]'
                       }`}
                     >
                       {done ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#22C55E] mt-0.5" />
                       ) : (
                         <Circle className="h-4 w-4 shrink-0 text-slate-400 mt-0.5" />
                       )}
                       <span
-                        className={`text-xs leading-relaxed ${
+                        className={`text-xs leading-relaxed font-medium ${
                           done
-                            ? 'line-through text-slate-400 dark:text-slate-500'
-                            : 'text-slate-800 dark:text-slate-200'
+                            ? 'line-through text-slate-400 dark:text-[#6B6B73]'
+                            : 'text-slate-800 dark:text-[#F4F4F6]'
                         }`}
                       >
                         {isAr ? step.ar : step.en}
@@ -546,10 +546,10 @@ export default function DiagnosticsScreen({
                 })}
               </div>
 
-              {/* AI Urgent Technician Escalation Alert when Gemini flags hardware/safety issue */}
+              {/* Urgent Technician Escalation Alert */}
               {recommendTech && !resolved && (
-                <div className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2.5 flex items-center gap-2 text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+                <div className="rounded-2xl border border-[#EE6352]/35 bg-[#EE6352]/10 px-3 py-2.5 flex items-center gap-2 text-[11px] font-bold text-[#EE6352]">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span>{t.diagnostics.aiRecommendTech}</span>
                 </div>
               )}
@@ -560,21 +560,21 @@ export default function DiagnosticsScreen({
                   <motion.button
                     whileTap={{ scale: 0.96 }}
                     onClick={() => setResolved(true)}
-                    className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20"
+                    className="w-full flex items-center justify-center gap-1.5 rounded-full bg-[#22C55E] py-3 text-xs font-extrabold text-[#111113] shadow-md shadow-[#22C55E]/20"
                   >
                     <Sparkles className="h-4 w-4" />
                     {t.diagnostics.solvedBtn}
                   </motion.button>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-slate-500 dark:text-[#8E8E95]">
                       {t.diagnostics.stillBroken}
                     </span>
                     <button
                       onClick={openBookingSheet}
-                      className={`inline-flex items-center gap-1 text-xs font-bold hover:underline ${
+                      className={`inline-flex items-center gap-1.5 text-xs font-extrabold transition-all ${
                         recommendTech
-                          ? 'rounded-lg bg-amber-500 px-3 py-1.5 text-slate-950 shadow-sm'
-                          : 'text-amber-600 dark:text-amber-400'
+                          ? 'rounded-full bg-[#F5C84C] px-3.5 py-1.5 text-[#111113] shadow-sm'
+                          : 'text-[#F5C84C] hover:underline'
                       }`}
                     >
                       <Wrench className="h-3.5 w-3.5" />
@@ -583,8 +583,8 @@ export default function DiagnosticsScreen({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                <div className="rounded-2xl bg-[#22C55E]/15 border border-[#22C55E]/30 p-3 text-xs font-semibold text-[#15803D] dark:text-[#22C55E] flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#22C55E]" />
                   <span>{t.diagnostics.solvedMsg}</span>
                 </div>
               )}
@@ -600,7 +600,7 @@ export default function DiagnosticsScreen({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm md:p-4"
+            className="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/75 backdrop-blur-sm md:p-4"
             onClick={closeBookingSheet}
           >
             <motion.div
@@ -609,7 +609,7 @@ export default function DiagnosticsScreen({
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[430px] md:max-w-lg rounded-t-3xl md:rounded-3xl border border-white/15 bg-white dark:bg-[#0b1120] p-5 pb-safe space-y-4"
+              className="w-full max-w-[430px] md:max-w-lg rounded-t-3xl md:rounded-3xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#19191C] p-5 pb-safe space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -618,13 +618,13 @@ export default function DiagnosticsScreen({
                 <button
                   onClick={closeBookingSheet}
                   aria-label={t.vault.close}
-                  className="rounded-full bg-slate-100 dark:bg-slate-800 p-1.5"
+                  className="rounded-full bg-slate-100 dark:bg-[#232327] p-2"
                 >
-                  <X className="h-4 w-4 text-slate-500" />
+                  <X className="h-4 w-4 text-slate-500 dark:text-slate-300" />
                 </button>
               </div>
 
-              <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 p-3.5 text-xs space-y-2">
+              <div className="rounded-2xl bg-slate-50 dark:bg-[#121215] border border-black/[0.06] dark:border-white/[0.08] p-3.5 text-xs space-y-2">
                 <div className="flex justify-between gap-2">
                   <span className="text-slate-400 shrink-0">
                     {isAr ? 'الجهاز' : 'Device'}
@@ -643,7 +643,7 @@ export default function DiagnosticsScreen({
                   <>
                     <div className="flex justify-between">
                       <span className="text-slate-400">{t.vault.serialLabel}</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                      <span className="font-mono font-bold text-slate-800 dark:text-[#E4E4E7]">
                         {activeDevice.serial}
                       </span>
                     </div>
@@ -652,8 +652,8 @@ export default function DiagnosticsScreen({
                       <span
                         className={`font-bold ${
                           activeDevice.status === 'expiring_soon'
-                            ? 'text-amber-500'
-                            : 'text-emerald-500'
+                            ? 'text-[#F5C84C]'
+                            : 'text-[#22C55E]'
                         }`}
                       >
                         {activeDevice.status === 'expiring_soon'
@@ -667,7 +667,7 @@ export default function DiagnosticsScreen({
                   <span className="text-slate-400 shrink-0">
                     {isAr ? 'التوكيل' : 'Official Group'}
                   </span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200 text-end">
+                  <span className="font-bold text-slate-800 dark:text-[#E4E4E7] text-end">
                     {activeDevice
                       ? isAr
                         ? activeDevice.authorizedGroupAr
@@ -685,23 +685,23 @@ export default function DiagnosticsScreen({
                   whileTap={{ scale: 0.96 }}
                   disabled={bookingLoading}
                   onClick={handleConfirmBooking}
-                  className="w-full rounded-xl bg-emerald-500 py-3.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 disabled:opacity-60"
+                  className="w-full rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3.5 text-xs font-extrabold shadow-md disabled:opacity-60"
                 >
                   {bookingLoading ? '...' : t.diagnostics.confirmBooking}
                 </motion.button>
               ) : (
                 <div className="space-y-3">
-                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-3 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />
+                  <div className="rounded-2xl bg-[#22C55E]/15 border border-[#22C55E]/30 p-3 text-xs font-bold text-[#15803D] dark:text-[#22C55E] flex items-center gap-2">
+                    <CheckCircle2 className="h-5 w-5 text-[#22C55E] shrink-0" />
                     <span>
                       {t.diagnostics.bookingConfirmed.replace('DM-8942', ticketId || 'DM-8942')}
                     </span>
                   </div>
                   <a
                     href={`tel:${bookingHotline}`}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-slate-900 dark:bg-white/10 py-3 text-xs font-bold text-white"
+                    className="w-full flex items-center justify-center gap-2 rounded-full bg-[#111113] text-white dark:bg-white dark:text-[#111113] py-3 text-xs font-extrabold"
                   >
-                    <PhoneCall className="h-4 w-4 text-emerald-400" />
+                    <PhoneCall className="h-4 w-4 text-[#22C55E]" />
                     {t.vault.callHotline} ({bookingHotline})
                   </a>
                 </div>
