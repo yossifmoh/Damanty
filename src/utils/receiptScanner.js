@@ -187,7 +187,7 @@ export function preprocessImageForOcr(dataUrl) {
   });
 }
 
-export async function runTesseractOcr(imageSource, onProgress) {
+async function runTesseractDetailed(imageSource, onProgress) {
   const tesseractMod = await import('tesseract.js');
   const createWorker = tesseractMod.createWorker || tesseractMod.default?.createWorker;
   let worker;
@@ -206,12 +206,20 @@ export async function runTesseractOcr(imageSource, onProgress) {
   try {
     const enhancedSource = await preprocessImageForOcr(imageSource);
     const {
-      data: { text },
+      data: { text, confidence },
     } = await worker.recognize(enhancedSource);
-    return (text || '').trim();
+    return {
+      text: (text || '').trim(),
+      confidence: Number.isFinite(confidence) ? confidence : 0,
+    };
   } finally {
     await worker.terminate();
   }
+}
+
+export async function runTesseractOcr(imageSource, onProgress) {
+  const res = await runTesseractDetailed(imageSource, onProgress);
+  return res.text;
 }
 
 function readFileAsDataUrl(file) {
@@ -495,22 +503,26 @@ export async function extractFromImageBatch(dataUrls = [], onProgress) {
   const qrList = await Promise.all(usablePages.map((url) => detectQrFromDataUrl(url)));
   const combinedQr = qrList.filter(Boolean).join('\n') || null;
 
-  const localTexts = [];
+  const localResults = [];
   for (let i = 0; i < usablePages.length; i++) {
-    const txt = await runTesseractOcr(usablePages[i], (p) =>
+    const res = await runTesseractDetailed(usablePages[i], (p) =>
       onProgress?.(Math.min(58, 20 + Math.round(((i + p / 100) / usablePages.length) * 38)))
     );
-    localTexts.push((txt || '').trim());
+    localResults.push(res);
   }
 
-  const combinedLocalRaw = localTexts
+  const combinedLocalRaw = localResults
+    .map((r) => r.text)
     .filter(Boolean)
     .join('\n--- Page ---\n')
     .trim();
   const localParsed = parseEgyptianReceipt(combinedLocalRaw, combinedQr);
-  const everyPageHasText = localTexts.every((t) => t.length >= 18);
+  const minConfidence = usablePages.length > 1 ? 88 : 82;
+  const everyPageConfident = localResults.every(
+    (r) => r.text.length >= 18 && r.confidence >= minConfidence
+  );
 
-  if (everyPageHasText && isConfidentLocalParse(localParsed)) {
+  if (everyPageConfident && isConfidentLocalParse(localParsed)) {
     onProgress?.(100);
     return {
       rawText: combinedLocalRaw,

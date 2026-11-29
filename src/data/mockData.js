@@ -525,7 +525,7 @@ export const TRANSLATIONS = {
     scanner: {
       title: 'الماسح الذكي والإدخال اليدوي',
       subtitle: 'تصوير بالكاميرا، رفع عدة أوراق معاً (صور أو PDF)، أو إدخال البيانات يدوياً',
-      modeOcr: 'مسح فاتورة / ضمان',
+      modeOcr: 'مسح فاتورة',
       modeManual: 'إدخال يدوي',
       modeAntiFake: 'فحص QR',
       ocrHint: 'افتح الكاميرا أو ارفع صفحة أو عدة صفحات معاً (مثل الفاتورة + شهادة الضمان)',
@@ -838,7 +838,7 @@ export const TRANSLATIONS = {
     scanner: {
       title: 'Smart Scanner & Manual Entry',
       subtitle: 'Live camera, multi-page gallery photos / PDF / Word, or manual appliance registration',
-      modeOcr: 'Scan Receipt / Card',
+      modeOcr: 'Scan Receipt',
       modeManual: 'Manual Entry',
       modeAntiFake: 'Verify QR',
       ocrHint: 'Open camera or upload one or multiple pages together (invoice + warranty card)',
